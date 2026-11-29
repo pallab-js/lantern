@@ -149,6 +149,21 @@ forward → store(requests/responses) → emit "traffic" event → UI history ta
   delay, payload values + processor, match regex, Start/Pause/Resume/Cancel,
   progress bar, and a results table with outlier highlighting and regex grep.
 
+### Phase 8 implementation notes (WebSocket)
+
+- **ws**: minimal RFC 6455 codec — `ReadFrame` (handles 126/127 extended
+  lengths, masking, preserves raw bytes), `WriteFrame` (masking), and `Replay`
+  (one-shot handshake + one masked frame + read one frame). Tests cover roundtrip,
+  large frames, and handshake replay.
+- **proxy**: `roundTrip` keeps the origin connection open on `101 Switching
+  Protocols`; `exchange` then calls `pumpWebSocket`, which copies frames both ways
+  (client→origin and origin→client), persists each via `store.InsertWSMessage`
+  (dir `c2s`/`s2c`), and forwards raw bytes unchanged.
+- **store**: `ws_messages` DAOs (`InsertWSMessage`, `ListWSMessages`).
+- **core/app**: `ListWSMessages` and `ReplayWSFrame` (replays a stored frame to
+  the origin over a fresh connection). Frontend History shows a WebSocket frames
+  section with per-frame replay.
+
 ## Package map
 
 | Package | Responsibility | Phase |

@@ -330,6 +330,17 @@ export function ListSessions() {
 }
 
 /**
+ * ListWSMessages returns the captured WebSocket frames for an exchange.
+ * @param {number} requestID
+ * @returns {$CancellablePromise<store$0.WSMessage[]>}
+ */
+export function ListWSMessages(requestID) {
+    return $Call.ByID(1712458803, requestID).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType24($result);
+    }));
+}
+
+/**
  * Ping verifies the binding round-trip (frontend -> Go -> core -> Go).
  * @returns {$CancellablePromise<string>}
  */
@@ -343,7 +354,7 @@ export function Ping() {
  */
 export function ProxyStatus() {
     return $Call.ByID(3054196149).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType23($result);
+        return $$createType25($result);
     }));
 }
 
@@ -359,8 +370,18 @@ export function ProxyStatus() {
  */
 export function ReplaySend(host, port, tls, raw, autoCL, sessionID) {
     return $Call.ByID(1516632088, host, port, tls, raw, autoCL, sessionID).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType25($result);
+        return $$createType27($result);
     }));
+}
+
+/**
+ * ReplayWSFrame replays one captured WebSocket frame.
+ * @param {number} requestID
+ * @param {number} messageID
+ * @returns {$CancellablePromise<void>}
+ */
+export function ReplayWSFrame(requestID, messageID) {
+    return $Call.ByID(2311409609, requestID, messageID);
 }
 
 /**
@@ -421,7 +442,7 @@ export function SetScopeEnabled(on) {
  */
 export function Sitemap() {
     return $Call.ByID(3431066080).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType27($result);
+        return $$createType29($result);
     }));
 }
 
@@ -503,8 +524,10 @@ const $$createType19 = store$0.ScopeRule.createFrom;
 const $$createType20 = $Create.Array($$createType19);
 const $$createType21 = store$0.Session.createFrom;
 const $$createType22 = $Create.Array($$createType21);
-const $$createType23 = core$0.ProxyStatus.createFrom;
-const $$createType24 = replay$0.Result.createFrom;
-const $$createType25 = $Create.Nullable($$createType24);
-const $$createType26 = store$0.SitemapNode.createFrom;
-const $$createType27 = $Create.Array($$createType26);
+const $$createType23 = store$0.WSMessage.createFrom;
+const $$createType24 = $Create.Array($$createType23);
+const $$createType25 = core$0.ProxyStatus.createFrom;
+const $$createType26 = replay$0.Result.createFrom;
+const $$createType27 = $Create.Nullable($$createType26);
+const $$createType28 = store$0.SitemapNode.createFrom;
+const $$createType29 = $Create.Array($$createType28);

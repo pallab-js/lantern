@@ -10,6 +10,8 @@ import {
   listPresets,
   savePreset,
   exportTraffic,
+  listWSMessages,
+  replayWSFrame,
   type ExchangeMeta,
   type ProxyConfig,
   type Preset,
@@ -96,6 +98,12 @@ export function HistoryFeature() {
   const detail = useQuery({
     queryKey: ["exchange", selected],
     queryFn: () => getExchange(selected as number),
+    enabled: selected != null,
+  });
+
+  const wsQ = useQuery({
+    queryKey: ["ws", selected],
+    queryFn: () => (selected == null ? Promise.resolve([]) : listWSMessages(selected)),
     enabled: selected != null,
   });
 
@@ -316,6 +324,44 @@ export function HistoryFeature() {
                 {new TextDecoder().decode(detail.data.respRaw)}
               </pre>
             </div>
+            {wsQ.data && wsQ.data.length > 0 && (
+              <div className="max-h-48 overflow-auto border-t border-border">
+                <div className="sticky top-0 bg-card px-3 py-1 text-[10px] uppercase text-muted-foreground">
+                  WebSocket frames
+                </div>
+                {wsQ.data.map((m) => (
+                  <div
+                    key={m.id}
+                    className="flex items-center gap-2 border-b border-border px-3 py-1 font-mono text-[11px]"
+                  >
+                    <span
+                      className={
+                        "rounded px-1 text-[10px] " +
+                        (m.dir === "c2s"
+                          ? "bg-info/20 text-info"
+                          : "bg-success/20 text-success")
+                      }
+                    >
+                      {m.dir}
+                    </span>
+                    <span className="text-muted-foreground">op {m.opcode}</span>
+                    <span className="truncate">
+                      {new TextDecoder().decode(Uint8Array.from(m.data))}
+                    </span>
+                    <button
+                      onClick={() => {
+                        if (selected != null) {
+                          void replayWSFrame(selected, m.id);
+                        }
+                      }}
+                      className="ml-auto shrink-0 rounded border border-border px-1 hover:bg-accent"
+                    >
+                      replay
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <div className="p-4 text-sm text-muted-foreground">Not found.</div>

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/pallab-js/lantern/internal/core/store"
+	"github.com/pallab-js/lantern/internal/core/ws"
 )
 
 // hopByHop headers are connection-scoped and must not be forwarded.
@@ -27,7 +28,7 @@ var hopByHop = map[string]bool{
 // exchange forwards one request to the origin, stores the exchange, writes the
 // response back to the client, and reports whether the client connection can be
 // kept alive for another request.
-func (p *Proxy) exchange(client net.Conn, _ *bufio.Reader, req *request, defaultHost, defaultPort string, isTLS bool) bool {
+func (p *Proxy) exchange(client net.Conn, br *bufio.Reader, req *request, defaultHost, defaultPort string, isTLS bool) bool {
 	host, port, useTLS, outTarget := route(req, defaultHost, defaultPort, isTLS)
 	if host == "" {
 		_ = writeAll(client, []byte("HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"))
@@ -95,9 +96,13 @@ func (p *Proxy) exchange(client net.Conn, _ *bufio.Reader, req *request, default
 		}
 	}
 
-	p.record(req, resp, host, port, useTLS, rt, inScope, modified)
+	id := p.record(req, resp, host, port, useTLS, rt, inScope, modified)
 
 	if err := writeAll(client, resp.raw); err != nil {
+		return false
+	}
+	if resp.code == 101 && resp.conn != nil {
+		p.pumpWebSocket(client, br, resp.conn, resp.br, id)
 		return false
 	}
 	if resp.closeDelimited || clientWantsClose(req) {
@@ -128,7 +133,6 @@ func (p *Proxy) roundTrip(host, port string, useTLS bool, outbound []byte) (*res
 	if err != nil {
 		return nil, err
 	}
-	defer conn.Close()
 	if useTLS {
 		// Lantern is a testing tool: origin certificates are not verified by
 		// default (self-signed internal hosts are common). Verification can be
@@ -139,15 +143,29 @@ func (p *Proxy) roundTrip(host, port string, useTLS bool, outbound []byte) (*res
 			InsecureSkipVerify: true,
 		})
 		if err := tc.Handshake(); err != nil {
+			conn.Close()
 			return nil, err
 		}
 		conn = tc
 	}
 	if _, err := conn.Write(outbound); err != nil {
+		conn.Close()
 		return nil, err
 	}
 	br := bufio.NewReader(conn)
-	return readResponse(br, reqFromOutbound(outbound))
+	resp, err := readResponse(br, reqFromOutbound(outbound))
+	if err != nil {
+		conn.Close()
+		return nil, err
+	}
+	if resp.code == 101 {
+		// Keep the connection open for WebSocket framing.
+		resp.conn = conn
+		resp.br = br
+		return resp, nil
+	}
+	conn.Close()
+	return resp, nil
 }
 
 // reqFromOutbound builds a minimal request (method/HEAD detection) for response
@@ -184,7 +202,7 @@ func buildOutbound(req *request, target string) []byte {
 	return b.Bytes()
 }
 
-func (p *Proxy) record(req *request, resp *response, host, port string, useTLS bool, rt int64, inScope, modified bool) {
+func (p *Proxy) record(req *request, resp *response, host, port string, useTLS bool, rt int64, inScope, modified bool) int64 {
 	now := time.Now().UnixMilli()
 	ext := extFromPath(req.target)
 	id, err := p.cfg.Store.InsertRequest(store.NewRequest{
@@ -193,12 +211,12 @@ func (p *Proxy) record(req *request, resp *response, host, port string, useTLS b
 		Raw: req.raw, InScope: inScope, Modified: modified, CreatedMs: now,
 	})
 	if err != nil {
-		return
+		return 0
 	}
 	if err := p.cfg.Store.InsertResponse(store.NewResponse{
 		RequestID: id, Code: resp.code, Raw: resp.raw, RoundtripMs: int(rt), CreatedMs: time.Now().UnixMilli(),
 	}); err != nil {
-		return
+		return id
 	}
 	if p.cfg.OnExchange != nil {
 		p.cfg.OnExchange(store.ExchangeMeta{
@@ -208,6 +226,52 @@ func (p *Proxy) record(req *request, resp *response, host, port string, useTLS b
 			RoundtripMs: int(rt),
 		})
 	}
+	return id
+}
+
+// pumpWebSocket copies frames in both directions until one side closes,
+// persisting each frame.
+func (p *Proxy) pumpWebSocket(client net.Conn, clientBr *bufio.Reader, origin net.Conn, originBr *bufio.Reader, reqID int64) {
+	defer client.Close()
+	defer origin.Close()
+	done := make(chan struct{}, 2)
+	go func() {
+		for {
+			f, err := ws.ReadFrame(clientBr)
+			if err != nil {
+				break
+			}
+			p.storeWS(reqID, "c2s", f)
+			if _, err := origin.Write(f.Raw); err != nil {
+				break
+			}
+		}
+		done <- struct{}{}
+	}()
+	go func() {
+		for {
+			f, err := ws.ReadFrame(originBr)
+			if err != nil {
+				break
+			}
+			p.storeWS(reqID, "s2c", f)
+			if _, err := client.Write(f.Raw); err != nil {
+				break
+			}
+		}
+		done <- struct{}{}
+	}()
+	<-done
+}
+
+func (p *Proxy) storeWS(reqID int64, dir string, f ws.Frame) {
+	if reqID == 0 || p.cfg.Store == nil {
+		return
+	}
+	_, _ = p.cfg.Store.InsertWSMessage(store.WSMessage{
+		RequestID: reqID, Dir: dir, Opcode: int(f.Opcode),
+		Data: f.Payload, CreatedMs: time.Now().UnixMilli(),
+	})
 }
 
 func clientWantsClose(req *request) bool {

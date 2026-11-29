@@ -32,6 +32,8 @@ type response struct {
 	chunked        bool
 	closeDelimited bool
 	raw            []byte
+	conn           net.Conn     // set for 101 Switching Protocols
+	br             *bufio.Reader // buffered reader for the hijacked conn
 }
 
 func readLine(br *bufio.Reader) (line string, raw []byte, err error) {

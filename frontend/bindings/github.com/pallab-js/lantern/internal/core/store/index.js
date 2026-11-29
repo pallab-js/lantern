@@ -13,5 +13,6 @@ export {
     Rule,
     ScopeRule,
     Session,
-    SitemapNode
+    SitemapNode,
+    WSMessage
 } from "./models.js";

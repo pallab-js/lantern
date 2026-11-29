@@ -180,3 +180,13 @@ func (a *App) CreateAutomateSession(s store.AutomateSession) (int64, error) {
 func (a *App) ListAutomateResults(taskID int64) ([]store.AutomateResult, error) {
 	return a.engine.ListAutomateResults(taskID)
 }
+
+// ListWSMessages returns the captured WebSocket frames for an exchange.
+func (a *App) ListWSMessages(requestID int64) ([]store.WSMessage, error) {
+	return a.engine.ListWSMessages(requestID)
+}
+
+// ReplayWSFrame replays one captured WebSocket frame.
+func (a *App) ReplayWSFrame(requestID, messageID int64) error {
+	return a.engine.ReplayWSFrame(requestID, messageID)
+}

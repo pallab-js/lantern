@@ -20,6 +20,7 @@ import type { Finding, SitemapNode } from "../../bindings/github.com/pallab-js/l
 import type {
   AutomateResult,
   AutomateSession,
+  WSMessage,
 } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type {
   Config as AutomateConfig,
@@ -33,7 +34,7 @@ import type {
 export { App };
 export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta, Preset, InterceptView, InterceptEvent };
 export type { Session, Collection, ReplayResult, Rule, ScopeRule, Finding, SitemapNode };
-export type { AutomateConfig, AutomateResult, AutomateSession };
+export type { AutomateConfig, AutomateResult, AutomateSession, WSMessage };
 export interface AutomateProgress {
   taskId: number;
   done: number;
@@ -295,4 +296,14 @@ export async function createAutomateSession(s: AutomateSession): Promise<number>
 export async function listAutomateResults(taskID: number): Promise<AutomateResult[]> {
   if (!isDesktop) return [];
   return App.ListAutomateResults(taskID);
+}
+
+export async function listWSMessages(requestID: number): Promise<WSMessage[]> {
+  if (!isDesktop) return [];
+  return App.ListWSMessages(requestID);
+}
+
+export async function replayWSFrame(requestID: number, messageID: number): Promise<void> {
+  if (!isDesktop) return;
+  return App.ReplayWSFrame(requestID, messageID);
 }

@@ -797,5 +797,76 @@ export class SitemapNode {
     }
 }
 
+/**
+ * WSMessage is one captured WebSocket frame.
+ */
+export class WSMessage {
+    /**
+     * Creates a new WSMessage instance.
+     * @param {Partial<WSMessage>} [$$source = {}] - The source object to create the WSMessage.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["id"] = 0;
+        }
+        if (!("requestId" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["requestId"] = 0;
+        }
+        if (!("dir" in $$source)) {
+            /**
+             * "c2s" | "s2c"
+             * @member
+             * @type {string}
+             */
+            this["dir"] = "";
+        }
+        if (!("opcode" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["opcode"] = 0;
+        }
+        if (!("data" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["data"] = "";
+        }
+        if (!("createdMs" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["createdMs"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new WSMessage instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {WSMessage}
+     */
+    static createFrom($$source = {}) {
+        const $$createField4_0 = $Create.ByteSlice;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("data" in $$parsedSource) {
+            $$parsedSource["data"] = $$createField4_0($$parsedSource["data"]);
+        }
+        return new WSMessage(/** @type {Partial<WSMessage>} */($$parsedSource));
+    }
+}
+
 // Private type creation functions
 const $$createType0 = ExchangeMeta.createFrom;

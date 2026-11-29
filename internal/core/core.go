@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -24,6 +25,7 @@ import (
 	"github.com/pallab-js/lantern/internal/core/rules"
 	"github.com/pallab-js/lantern/internal/core/scope"
 	"github.com/pallab-js/lantern/internal/core/store"
+	"github.com/pallab-js/lantern/internal/core/ws"
 )
 
 // Version is the semantic version of the Lantern core.
@@ -867,6 +869,51 @@ func (c *Core) ListAutomateResults(taskID int64) ([]store.AutomateResult, error)
 		return nil, os.ErrNotExist
 	}
 	return st.ListAutomateResults(taskID)
+}
+
+// ListWSMessages returns the captured WebSocket frames for an exchange.
+func (c *Core) ListWSMessages(requestID int64) ([]store.WSMessage, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, os.ErrNotExist
+	}
+	return st.ListWSMessages(requestID)
+}
+
+// ReplayWSFrame replays one captured WebSocket frame to the origin over a fresh
+// connection.
+func (c *Core) ReplayWSFrame(requestID, messageID int64) error {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return os.ErrNotExist
+	}
+	msgs, err := st.ListWSMessages(requestID)
+	if err != nil {
+		return err
+	}
+	var msg *store.WSMessage
+	for i := range msgs {
+		if msgs[i].ID == messageID {
+			msg = &msgs[i]
+			break
+		}
+	}
+	if msg == nil {
+		return fmt.Errorf("ws message %d not found", messageID)
+	}
+	ex, err := st.GetExchange(requestID)
+	if err != nil {
+		return err
+	}
+	_, err = ws.Replay(context.Background(), ws.Target{
+		Host: ex.Meta.Host, Port: strconv.Itoa(ex.Meta.Port), TLS: ex.Meta.TLS,
+		Path: ex.Meta.Path,
+	}, byte(msg.Opcode), msg.Data)
+	return err
 }
 
 func defaultDataDir() string {
