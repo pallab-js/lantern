@@ -58,66 +58,77 @@ export default function App() {
   const Active = FEATURES[activeSection] ?? HistoryFeature;
 
   return (
-    <div className="flex h-full w-full overflow-hidden">
-      <nav aria-label="Primary" className="flex w-52 shrink-0 flex-col gap-1 border-r border-border bg-card p-2">
-        <div className="flex items-center gap-2 px-2 py-3">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
-            L
+    <div className="flex h-full w-full flex-col overflow-hidden">
+      <div
+        className="h-8 shrink-0 border-b border-border bg-card"
+        style={{ "--wails-draggable": "drag" } as React.CSSProperties}
+      />
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <nav
+          aria-label="Primary"
+          className="flex w-52 shrink-0 flex-col gap-1 border-r border-border bg-card p-2"
+        >
+          <div className="flex items-center gap-2 px-2 py-3">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
+              L
+            </div>
+            <span className="text-sm font-semibold tracking-tight">Lantern</span>
           </div>
-          <span className="text-sm font-semibold tracking-tight">Lantern</span>
-        </div>
-        <div className="mt-1 flex flex-col gap-0.5">
-          {NAV.map((item) => (
-            <button type="button"
-              key={item.id}
-              onClick={() => setActiveSection(item.id)}
-              title={item.hint}
-              aria-current={activeSection === item.id ? "page" : undefined}
-              className={
-                "flex items-center rounded-md px-3 py-2 text-left text-sm transition-colors " +
-                (activeSection === item.id
-                  ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground")
-              }
+          <div className="mt-1 flex flex-col gap-0.5">
+            {NAV.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                onClick={() => setActiveSection(item.id)}
+                title={item.hint}
+                aria-current={activeSection === item.id ? "page" : undefined}
+                className={
+                  "flex items-center rounded-md px-3 py-2 text-left text-sm transition-colors " +
+                  (activeSection === item.id
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground")
+                }
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-auto px-2 py-2">
+            <button
+              type="button"
+              onClick={() => pong.refetch()}
+              className="w-full rounded-md border border-border px-3 py-2 text-left text-xs text-muted-foreground hover:bg-accent"
             >
-              {item.label}
+              {pong.isFetching
+                ? "Pinging…"
+                : pong.data
+                  ? `Ping: ${pong.data}`
+                  : "Test Go binding (Ping)"}
             </button>
-          ))}
-        </div>
-        <div className="mt-auto px-2 py-2">
-          <button type="button"
-            onClick={() => pong.refetch()}
-            className="w-full rounded-md border border-border px-3 py-2 text-left text-xs text-muted-foreground hover:bg-accent"
-          >
-            {pong.isFetching
-              ? "Pinging…"
-              : pong.data
-                ? `Ping: ${pong.data}`
-                : "Test Go binding (Ping)"}
-          </button>
-        </div>
-      </nav>
+          </div>
+        </nav>
 
-      <main className="min-w-0 flex-1 pb-8">
-        <Active />
-      </main>
+        <main className="min-w-0 flex-1 pb-8">
+          <Active />
+        </main>
 
-      <footer className="pointer-events-none absolute bottom-0 left-52 right-0 flex h-8 items-center justify-between border-t border-border bg-card px-3 text-xs text-muted-foreground">
-        <span className="pointer-events-auto flex items-center gap-2">
-          <span
-            className={
-              "inline-block h-2 w-2 rounded-full " +
-              (proxy.data?.running ? "bg-success" : "bg-destructive")
-            }
-          />
-          {proxy.data?.running ? "proxy up" : "proxy down"}
-          <span aria-hidden="true" className="text-border">|</span>
-          {proxy.data?.addr || "127.0.0.1:8080"}
-        </span>
-        <span className="pointer-events-auto">
-          core {ver.data ?? "…"}
-        </span>
-      </footer>
+        <footer className="pointer-events-none absolute bottom-0 left-52 right-0 flex h-8 items-center justify-between border-t border-border bg-card px-3 text-xs text-muted-foreground">
+          <span className="pointer-events-auto flex items-center gap-2">
+            <span
+              className={
+                "inline-block h-2 w-2 rounded-full " +
+                (proxy.data?.running ? "bg-success" : "bg-destructive")
+              }
+            />
+            {proxy.data?.running ? "proxy up" : "proxy down"}
+            <span aria-hidden="true" className="text-border">|</span>
+            {proxy.data?.addr || "127.0.0.1:8080"}
+          </span>
+          <span className="pointer-events-auto">
+            core {ver.data ?? "…"}
+          </span>
+        </footer>
+      </div>
     </div>
   );
 }
