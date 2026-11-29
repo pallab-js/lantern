@@ -38,3 +38,5 @@ tmp/
 .DS_Store
 .idea/
 .vscode/
+# graphify knowledge-graph output
+graphify-out/
