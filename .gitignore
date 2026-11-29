@@ -40,3 +40,9 @@ tmp/
 .vscode/
 # graphify knowledge-graph output
 graphify-out/
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
