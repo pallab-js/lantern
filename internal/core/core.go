@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/pallab-js/lantern/internal/core/automate"
 	"github.com/pallab-js/lantern/internal/core/ca"
 	"github.com/pallab-js/lantern/internal/core/export"
 	"github.com/pallab-js/lantern/internal/core/httpql"
@@ -70,6 +71,11 @@ type Core struct {
 	scopeEng *scope.Engine
 	rulesOn  bool
 	scopeOn  bool
+
+	autoMu     sync.Mutex
+	autoEng    *automate.Engine
+	runners    map[int64]*automate.Runner
+	automateCh chan automate.Progress
 }
 
 // New constructs a Core. It performs no I/O yet.
@@ -77,8 +83,11 @@ func New() *Core {
 	return &Core{
 		trafficCh:   make(chan TrafficEvent, 256),
 		interceptCh: make(chan InterceptEvent, 256),
+		automateCh:  make(chan automate.Progress, 256),
 		rulesOn:     true,
 		scopeOn:     true,
+		runners:     map[int64]*automate.Runner{},
+		autoEng:     &automate.Engine{},
 	}
 }
 
@@ -91,6 +100,9 @@ func (c *Core) TrafficEvents() <-chan TrafficEvent { return c.trafficCh }
 
 // InterceptEvents returns the channel of intercept queue change events.
 func (c *Core) InterceptEvents() <-chan InterceptEvent { return c.interceptCh }
+
+// AutomateEvents returns the channel of automate progress events.
+func (c *Core) AutomateEvents() <-chan automate.Progress { return c.automateCh }
 
 // StartProxy opens the project store + CA and starts the proxy listener.
 func (c *Core) StartProxy(cfg ProxyConfig) error {
@@ -766,6 +778,95 @@ func filterFindings(fs []store.Finding, ids []int64) []store.Finding {
 		}
 	}
 	return out
+}
+
+// StartAutomate launches a fuzzer run and returns its task id.
+func (c *Core) StartAutomate(cfg automate.Config) (int64, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return 0, os.ErrNotExist
+	}
+	r, err := c.autoEng.Start(context.Background(), st, cfg, func(p automate.Progress) {
+		select {
+		case c.automateCh <- p:
+		default:
+		}
+	})
+	if err != nil {
+		return 0, err
+	}
+	c.autoMu.Lock()
+	c.runners[r.TaskID()] = r
+	c.autoMu.Unlock()
+	go func() {
+		_ = r.Wait()
+		c.autoMu.Lock()
+		delete(c.runners, r.TaskID())
+		c.autoMu.Unlock()
+	}()
+	return r.TaskID(), nil
+}
+
+func (c *Core) runner(id int64) *automate.Runner {
+	c.autoMu.Lock()
+	defer c.autoMu.Unlock()
+	return c.runners[id]
+}
+
+// PauseAutomate pauses a running task.
+func (c *Core) PauseAutomate(taskID int64) {
+	if r := c.runner(taskID); r != nil {
+		r.Pause()
+	}
+}
+
+// ResumeAutomate resumes a paused task.
+func (c *Core) ResumeAutomate(taskID int64) {
+	if r := c.runner(taskID); r != nil {
+		r.Resume()
+	}
+}
+
+// CancelAutomate cancels a running task.
+func (c *Core) CancelAutomate(taskID int64) {
+	if r := c.runner(taskID); r != nil {
+		r.Cancel()
+	}
+}
+
+// ListAutomateSessions returns saved fuzzer sessions.
+func (c *Core) ListAutomateSessions() ([]store.AutomateSession, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, os.ErrNotExist
+	}
+	return st.ListAutomateSessions()
+}
+
+// CreateAutomateSession saves a fuzzer session.
+func (c *Core) CreateAutomateSession(a store.AutomateSession) (int64, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return 0, os.ErrNotExist
+	}
+	return st.CreateAutomateSession(a)
+}
+
+// ListAutomateResults returns a task's results.
+func (c *Core) ListAutomateResults(taskID int64) ([]store.AutomateResult, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, os.ErrNotExist
+	}
+	return st.ListAutomateResults(taskID)
 }
 
 func defaultDataDir() string {

@@ -41,6 +41,11 @@ func main() {
 			app.Event.Emit("intercept", ev)
 		}
 	}()
+	go func() {
+		for ev := range appSvc.core().AutomateEvents() {
+			app.Event.Emit("automate", ev)
+		}
+	}()
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:  "Lantern",

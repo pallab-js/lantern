@@ -2,6 +2,7 @@ package main
 
 import (
 	"github.com/pallab-js/lantern/internal/core"
+	"github.com/pallab-js/lantern/internal/core/automate"
 	"github.com/pallab-js/lantern/internal/core/intercept"
 	"github.com/pallab-js/lantern/internal/core/replay"
 	"github.com/pallab-js/lantern/internal/core/store"
@@ -152,3 +153,30 @@ func (a *App) DeleteFinding(id int64) error { return a.engine.DeleteFinding(id) 
 
 // Export renders exchanges/findings as curl, raw, har or markdown.
 func (a *App) Export(kind string, ids []int64) (string, error) { return a.engine.Export(kind, ids) }
+
+// AutomateStart launches a fuzzer run and returns its task id.
+func (a *App) AutomateStart(cfg automate.Config) (int64, error) { return a.engine.StartAutomate(cfg) }
+
+// AutomatePause pauses a running task.
+func (a *App) AutomatePause(taskID int64) { a.engine.PauseAutomate(taskID) }
+
+// AutomateResume resumes a paused task.
+func (a *App) AutomateResume(taskID int64) { a.engine.ResumeAutomate(taskID) }
+
+// AutomateCancel cancels a running task.
+func (a *App) AutomateCancel(taskID int64) { a.engine.CancelAutomate(taskID) }
+
+// ListAutomateSessions returns saved fuzzer sessions.
+func (a *App) ListAutomateSessions() ([]store.AutomateSession, error) {
+	return a.engine.ListAutomateSessions()
+}
+
+// CreateAutomateSession saves a fuzzer session.
+func (a *App) CreateAutomateSession(s store.AutomateSession) (int64, error) {
+	return a.engine.CreateAutomateSession(s)
+}
+
+// ListAutomateResults returns a task's results.
+func (a *App) ListAutomateResults(taskID int64) ([]store.AutomateResult, error) {
+	return a.engine.ListAutomateResults(taskID)
+}

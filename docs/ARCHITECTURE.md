@@ -131,6 +131,24 @@ forward → store(requests/responses) → emit "traffic" event → UI history ta
   to emit JS bindings (removed `-ts -clean=true`) so dev and production share one
   binding flavor.
 
+### Phase 7 implementation notes (Automate)
+
+- **template**: `§name§` placeholders; `Placeholders` returns ordered unique
+  names, `Render` substitutes values (unknown placeholders left intact).
+- **payload**: sources `Values`, `Range` (inclusive), `File` (lines), or `Lists`
+  (cartesian product = matrix); processors `identity|base64|urlencode`.
+- **engine**: `Start` creates a task, expands cases, and launches a worker pool
+  (`sequential` = 1 worker, otherwise `Concurrency`). Each worker renders the
+  template, sends via `rawhttp`, stores the exchange (source `automate`) and a
+  result row, and reports progress. A `control` (mutex+cond) provides
+  pause/resume/cancel; `Wait` finalizes the task as `finished`/`cancelled`.
+  Delay/rate-limit is per-request; cancellation is checked between jobs.
+- **core/app**: `StartAutomate`/`Pause`/`Resume`/`Cancel`, session + result
+  queries, and an `automate` progress event forwarded by `main.go`.
+- **frontend**: Automate view with template editor, target/strategy/concurrency/
+  delay, payload values + processor, match regex, Start/Pause/Resume/Cancel,
+  progress bar, and a results table with outlier highlighting and regex grep.
+
 ## Package map
 
 | Package | Responsibility | Phase |

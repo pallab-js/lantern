@@ -18,6 +18,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 import * as core$0 from "./internal/core/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as automate$0 from "./internal/core/automate/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as intercept$0 from "./internal/core/intercept/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -25,6 +28,51 @@ import * as replay$0 from "./internal/core/replay/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as store$0 from "./internal/core/store/models.js";
+
+/**
+ * AutomateCancel cancels a running task.
+ * @param {number} taskID
+ * @returns {$CancellablePromise<void>}
+ */
+export function AutomateCancel(taskID) {
+    return $Call.ByID(3976863813, taskID);
+}
+
+/**
+ * AutomatePause pauses a running task.
+ * @param {number} taskID
+ * @returns {$CancellablePromise<void>}
+ */
+export function AutomatePause(taskID) {
+    return $Call.ByID(1104970315, taskID);
+}
+
+/**
+ * AutomateResume resumes a paused task.
+ * @param {number} taskID
+ * @returns {$CancellablePromise<void>}
+ */
+export function AutomateResume(taskID) {
+    return $Call.ByID(1420788760, taskID);
+}
+
+/**
+ * AutomateStart launches a fuzzer run and returns its task id.
+ * @param {automate$0.Config} cfg
+ * @returns {$CancellablePromise<number>}
+ */
+export function AutomateStart(cfg) {
+    return $Call.ByID(3987944433, cfg);
+}
+
+/**
+ * CreateAutomateSession saves a fuzzer session.
+ * @param {store$0.AutomateSession} s
+ * @returns {$CancellablePromise<number>}
+ */
+export function CreateAutomateSession(s) {
+    return $Call.ByID(896423493, s);
+}
 
 /**
  * CreateCollection inserts a replay collection.
@@ -190,12 +238,33 @@ export function InterceptSetEnabled(req, resp) {
 }
 
 /**
+ * ListAutomateResults returns a task's results.
+ * @param {number} taskID
+ * @returns {$CancellablePromise<store$0.AutomateResult[]>}
+ */
+export function ListAutomateResults(taskID) {
+    return $Call.ByID(1786165935, taskID).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType7($result);
+    }));
+}
+
+/**
+ * ListAutomateSessions returns saved fuzzer sessions.
+ * @returns {$CancellablePromise<store$0.AutomateSession[]>}
+ */
+export function ListAutomateSessions() {
+    return $Call.ByID(2830698734).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType9($result);
+    }));
+}
+
+/**
  * ListCollections returns all replay collections.
  * @returns {$CancellablePromise<store$0.Collection[]>}
  */
 export function ListCollections() {
     return $Call.ByID(556071850).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType7($result);
+        return $$createType11($result);
     }));
 }
 
@@ -206,7 +275,7 @@ export function ListCollections() {
  */
 export function ListEntries(sessionID) {
     return $Call.ByID(3068416191, sessionID).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType8($result);
+        return $$createType12($result);
     }));
 }
 
@@ -216,7 +285,7 @@ export function ListEntries(sessionID) {
  */
 export function ListFindings() {
     return $Call.ByID(3558083051).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType14($result);
     }));
 }
 
@@ -226,7 +295,7 @@ export function ListFindings() {
  */
 export function ListPresets() {
     return $Call.ByID(1166092507).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType12($result);
+        return $$createType16($result);
     }));
 }
 
@@ -236,7 +305,7 @@ export function ListPresets() {
  */
 export function ListRules() {
     return $Call.ByID(3904135444).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType14($result);
+        return $$createType18($result);
     }));
 }
 
@@ -246,7 +315,7 @@ export function ListRules() {
  */
 export function ListScope() {
     return $Call.ByID(1547010359).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType16($result);
+        return $$createType20($result);
     }));
 }
 
@@ -256,7 +325,7 @@ export function ListScope() {
  */
 export function ListSessions() {
     return $Call.ByID(827108744).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType18($result);
+        return $$createType22($result);
     }));
 }
 
@@ -274,7 +343,7 @@ export function Ping() {
  */
 export function ProxyStatus() {
     return $Call.ByID(3054196149).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType19($result);
+        return $$createType23($result);
     }));
 }
 
@@ -290,7 +359,7 @@ export function ProxyStatus() {
  */
 export function ReplaySend(host, port, tls, raw, autoCL, sessionID) {
     return $Call.ByID(1516632088, host, port, tls, raw, autoCL, sessionID).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType21($result);
+        return $$createType25($result);
     }));
 }
 
@@ -352,7 +421,7 @@ export function SetScopeEnabled(on) {
  */
 export function Sitemap() {
     return $Call.ByID(3431066080).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType23($result);
+        return $$createType27($result);
     }));
 }
 
@@ -417,21 +486,25 @@ const $$createType2 = store$0.ExchangeMeta.createFrom;
 const $$createType3 = $Create.Array($$createType2);
 const $$createType4 = intercept$0.View.createFrom;
 const $$createType5 = $Create.Array($$createType4);
-const $$createType6 = store$0.Collection.createFrom;
+const $$createType6 = store$0.AutomateResult.createFrom;
 const $$createType7 = $Create.Array($$createType6);
-const $$createType8 = $Create.Array($Create.Any);
-const $$createType9 = store$0.Finding.createFrom;
-const $$createType10 = $Create.Array($$createType9);
-const $$createType11 = store$0.Preset.createFrom;
-const $$createType12 = $Create.Array($$createType11);
-const $$createType13 = store$0.Rule.createFrom;
+const $$createType8 = store$0.AutomateSession.createFrom;
+const $$createType9 = $Create.Array($$createType8);
+const $$createType10 = store$0.Collection.createFrom;
+const $$createType11 = $Create.Array($$createType10);
+const $$createType12 = $Create.Array($Create.Any);
+const $$createType13 = store$0.Finding.createFrom;
 const $$createType14 = $Create.Array($$createType13);
-const $$createType15 = store$0.ScopeRule.createFrom;
+const $$createType15 = store$0.Preset.createFrom;
 const $$createType16 = $Create.Array($$createType15);
-const $$createType17 = store$0.Session.createFrom;
+const $$createType17 = store$0.Rule.createFrom;
 const $$createType18 = $Create.Array($$createType17);
-const $$createType19 = core$0.ProxyStatus.createFrom;
-const $$createType20 = replay$0.Result.createFrom;
-const $$createType21 = $Create.Nullable($$createType20);
-const $$createType22 = store$0.SitemapNode.createFrom;
-const $$createType23 = $Create.Array($$createType22);
+const $$createType19 = store$0.ScopeRule.createFrom;
+const $$createType20 = $Create.Array($$createType19);
+const $$createType21 = store$0.Session.createFrom;
+const $$createType22 = $Create.Array($$createType21);
+const $$createType23 = core$0.ProxyStatus.createFrom;
+const $$createType24 = replay$0.Result.createFrom;
+const $$createType25 = $Create.Nullable($$createType24);
+const $$createType26 = store$0.SitemapNode.createFrom;
+const $$createType27 = $Create.Array($$createType26);

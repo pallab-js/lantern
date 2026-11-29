@@ -7,6 +7,184 @@
 import { Create as $Create } from "@wailsio/runtime";
 
 /**
+ * AutomateResult is one stored fuzz result.
+ */
+export class AutomateResult {
+    /**
+     * Creates a new AutomateResult instance.
+     * @param {Partial<AutomateResult>} [$$source = {}] - The source object to create the AutomateResult.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["id"] = 0;
+        }
+        if (!("taskId" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["taskId"] = 0;
+        }
+        if (!("requestId" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["requestId"] = 0;
+        }
+        if (!("payloads" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["payloads"] = "";
+        }
+        if (!("code" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["code"] = 0;
+        }
+        if (!("length" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["length"] = 0;
+        }
+        if (!("roundtripMs" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["roundtripMs"] = 0;
+        }
+        if (!("matched" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["matched"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AutomateResult instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {AutomateResult}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AutomateResult(/** @type {Partial<AutomateResult>} */($$parsedSource));
+    }
+}
+
+/**
+ * AutomateSession is a saved fuzzer configuration.
+ */
+export class AutomateSession {
+    /**
+     * Creates a new AutomateSession instance.
+     * @param {Partial<AutomateSession>} [$$source = {}] - The source object to create the AutomateSession.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["id"] = 0;
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("template" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["template"] = "";
+        }
+        if (!("host" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["host"] = "";
+        }
+        if (!("port" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["port"] = 0;
+        }
+        if (!("tls" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["tls"] = false;
+        }
+        if (!("strategy" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["strategy"] = "";
+        }
+        if (!("payloadCfg" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["payloadCfg"] = "";
+        }
+        if (!("concurrency" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["concurrency"] = 0;
+        }
+        if (!("delayMs" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["delayMs"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AutomateSession instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {AutomateSession}
+     */
+    static createFrom($$source = {}) {
+        const $$createField2_0 = $Create.ByteSlice;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("template" in $$parsedSource) {
+            $$parsedSource["template"] = $$createField2_0($$parsedSource["template"]);
+        }
+        return new AutomateSession(/** @type {Partial<AutomateSession>} */($$parsedSource));
+    }
+}
+
+/**
  * Collection is a named group of replay sessions.
  */
 export class Collection {

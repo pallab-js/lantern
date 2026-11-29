@@ -17,6 +17,13 @@ import type { Preset } from "../../bindings/github.com/pallab-js/lantern/interna
 import type { Session, Collection } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Rule, ScopeRule } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Finding, SitemapNode } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
+import type {
+  AutomateResult,
+  AutomateSession,
+} from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
+import type {
+  Config as AutomateConfig,
+} from "../../bindings/github.com/pallab-js/lantern/internal/core/automate/models";
 import type { Result as ReplayResult } from "../../bindings/github.com/pallab-js/lantern/internal/core/replay/models";
 import type {
   View as InterceptView,
@@ -26,6 +33,12 @@ import type {
 export { App };
 export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta, Preset, InterceptView, InterceptEvent };
 export type { Session, Collection, ReplayResult, Rule, ScopeRule, Finding, SitemapNode };
+export type { AutomateConfig, AutomateResult, AutomateSession };
+export interface AutomateProgress {
+  taskId: number;
+  done: number;
+  total: number;
+}
 
 export const isDesktop =
   typeof window !== "undefined" && !!(window as unknown as { wails?: unknown }).wails;
@@ -247,4 +260,39 @@ export async function deleteFinding(id: number): Promise<void> {
 export async function exportTraffic(kind: string, ids: number[]): Promise<string> {
   if (!isDesktop) return "";
   return App.Export(kind, ids);
+}
+
+export async function automateStart(cfg: AutomateConfig): Promise<number> {
+  if (!isDesktop) return -1;
+  return App.AutomateStart(cfg);
+}
+
+export async function automatePause(taskID: number): Promise<void> {
+  if (!isDesktop) return;
+  return App.AutomatePause(taskID);
+}
+
+export async function automateResume(taskID: number): Promise<void> {
+  if (!isDesktop) return;
+  return App.AutomateResume(taskID);
+}
+
+export async function automateCancel(taskID: number): Promise<void> {
+  if (!isDesktop) return;
+  return App.AutomateCancel(taskID);
+}
+
+export async function listAutomateSessions(): Promise<AutomateSession[]> {
+  if (!isDesktop) return [];
+  return App.ListAutomateSessions();
+}
+
+export async function createAutomateSession(s: AutomateSession): Promise<number> {
+  if (!isDesktop) return -1;
+  return App.CreateAutomateSession(s);
+}
+
+export async function listAutomateResults(taskID: number): Promise<AutomateResult[]> {
+  if (!isDesktop) return [];
+  return App.ListAutomateResults(taskID);
 }
