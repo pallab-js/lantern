@@ -2,6 +2,7 @@ package main
 
 import (
 	"github.com/pallab-js/lantern/internal/core"
+	"github.com/pallab-js/lantern/internal/core/intercept"
 	"github.com/pallab-js/lantern/internal/core/store"
 )
 
@@ -60,3 +61,20 @@ func (a *App) SavePreset(name, alias, expr string) (int64, error) {
 
 // DeletePreset removes a filter preset by id.
 func (a *App) DeletePreset(id int64) error { return a.engine.DeletePreset(id) }
+
+// InterceptList returns the current intercept queue.
+func (a *App) InterceptList() []intercept.View { return a.engine.InterceptList() }
+
+// InterceptForward resolves a queued item as Forward with optional edited bytes.
+func (a *App) InterceptForward(id int64, raw []byte) bool {
+	return a.engine.InterceptForward(id, raw)
+}
+
+// InterceptDrop resolves a queued item as Drop.
+func (a *App) InterceptDrop(id int64) bool { return a.engine.InterceptDrop(id) }
+
+// InterceptForwardAll resolves every queued item as Forward.
+func (a *App) InterceptForwardAll() { a.engine.InterceptForwardAll() }
+
+// InterceptSetEnabled toggles request/response interception.
+func (a *App) InterceptSetEnabled(req, resp bool) { a.engine.InterceptSetEnabled(req, resp) }

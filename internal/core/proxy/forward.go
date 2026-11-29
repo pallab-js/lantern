@@ -35,6 +35,22 @@ func (p *Proxy) exchange(client net.Conn, _ *bufio.Reader, req *request, default
 	}
 	outbound := buildOutbound(req, outTarget)
 
+	// Request interception (may block on the UI queue).
+	if p.cfg.Intercept != nil {
+		action, newRaw, do := p.cfg.Intercept(InterceptRequest, InterceptMeta{
+			Method: req.method, Host: host, Path: pathOf(req.target),
+		}, req.raw)
+		if do {
+			if action == ActionDrop {
+				return false
+			}
+			if len(newRaw) > 0 {
+				outbound = newRaw
+				req.raw = newRaw
+			}
+		}
+	}
+
 	start := time.Now()
 	resp, err := p.roundTrip(host, port, useTLS, outbound)
 	if err != nil {
@@ -42,6 +58,21 @@ func (p *Proxy) exchange(client net.Conn, _ *bufio.Reader, req *request, default
 		return false
 	}
 	rt := time.Since(start).Milliseconds()
+
+	// Response interception (may block on the UI queue).
+	if p.cfg.Intercept != nil {
+		action, newRaw, do := p.cfg.Intercept(InterceptResponse, InterceptMeta{
+			Method: req.method, Host: host, Path: pathOf(req.target), Code: resp.code,
+		}, resp.raw)
+		if do {
+			if action == ActionDrop {
+				return false
+			}
+			if len(newRaw) > 0 {
+				resp.raw = newRaw
+			}
+		}
+	}
 
 	p.record(req, resp, host, port, useTLS, rt)
 

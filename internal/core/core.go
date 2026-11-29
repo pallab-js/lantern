@@ -13,6 +13,7 @@ import (
 
 	"github.com/pallab-js/lantern/internal/core/ca"
 	"github.com/pallab-js/lantern/internal/core/httpql"
+	"github.com/pallab-js/lantern/internal/core/intercept"
 	"github.com/pallab-js/lantern/internal/core/proxy"
 	"github.com/pallab-js/lantern/internal/core/store"
 )
@@ -40,19 +41,30 @@ type TrafficEvent struct {
 	IDs []int64 `json:"ids"`
 }
 
+// InterceptEvent is emitted when an item is queued or resolved.
+type InterceptEvent struct {
+	Item     intercept.View `json:"item"`
+	Resolved bool           `json:"resolved"`
+}
+
 // Core is the top-level engine handle.
 type Core struct {
-	mu        sync.Mutex
-	store     *store.Store
-	ca        *ca.CA
-	proxy     *proxy.Proxy
-	trafficCh chan TrafficEvent
-	flushDone chan struct{}
+	mu          sync.Mutex
+	store       *store.Store
+	ca          *ca.CA
+	proxy       *proxy.Proxy
+	intercept   *intercept.Queue
+	trafficCh   chan TrafficEvent
+	interceptCh chan InterceptEvent
+	flushDone   chan struct{}
 }
 
 // New constructs a Core. It performs no I/O yet.
 func New() *Core {
-	return &Core{trafficCh: make(chan TrafficEvent, 256)}
+	return &Core{
+		trafficCh:   make(chan TrafficEvent, 256),
+		interceptCh: make(chan InterceptEvent, 256),
+	}
 }
 
 // Ping is a trivial round-trip used to verify the binding/event plumbing.
@@ -61,6 +73,9 @@ func (c *Core) Ping() string { return "pong" }
 // TrafficEvents returns the channel of batched new-exchange events. The UI
 // adapter forwards these to the frontend; the core never imports Wails.
 func (c *Core) TrafficEvents() <-chan TrafficEvent { return c.trafficCh }
+
+// InterceptEvents returns the channel of intercept queue change events.
+func (c *Core) InterceptEvents() <-chan InterceptEvent { return c.interceptCh }
 
 // StartProxy opens the project store + CA and starts the proxy listener.
 func (c *Core) StartProxy(cfg ProxyConfig) error {
@@ -86,6 +101,13 @@ func (c *Core) StartProxy(cfg ProxyConfig) error {
 
 	var pending []int64
 	var pmu sync.Mutex
+	q := intercept.New()
+	q.SetChangeHandler(func(v intercept.View, resolved bool) {
+		select {
+		case c.interceptCh <- InterceptEvent{Item: v, Resolved: resolved}:
+		default:
+		}
+	})
 	p, err := proxy.New(proxy.Config{
 		ListenAddr:  cfg.ListenAddr,
 		CA:          authority,
@@ -97,6 +119,23 @@ func (c *Core) StartProxy(cfg ProxyConfig) error {
 			pmu.Lock()
 			pending = append(pending, m.ID)
 			pmu.Unlock()
+		},
+		Intercept: func(stage int, meta proxy.InterceptMeta, raw []byte) (int, []byte, bool) {
+			st := intercept.Request
+			if stage == proxy.InterceptResponse {
+				st = intercept.Response
+			}
+			if !q.Enabled(st) {
+				return 0, nil, false
+			}
+			item := q.Enqueue(st, intercept.Meta{
+				Method: meta.Method, Host: meta.Host, Path: meta.Path, Code: meta.Code,
+			}, raw)
+			action, newRaw, _ := q.Wait(item, 5*time.Minute)
+			if action == intercept.Drop {
+				return proxy.ActionDrop, nil, true
+			}
+			return proxy.ActionForward, newRaw, true
 		},
 	})
 	if err != nil {
@@ -111,6 +150,7 @@ func (c *Core) StartProxy(cfg ProxyConfig) error {
 	c.store = st
 	c.ca = authority
 	c.proxy = p
+	c.intercept = q
 	c.flushDone = make(chan struct{})
 	go c.flushLoop(&pmu, &pending)
 	return nil
@@ -153,11 +193,65 @@ func (c *Core) StopProxy() error {
 	}
 	err := c.proxy.Stop()
 	c.proxy = nil
+	c.intercept = nil
 	if c.store != nil {
 		c.store.Close()
 		c.store = nil
 	}
 	return err
+}
+
+// InterceptList returns the current intercept queue.
+func (c *Core) InterceptList() []intercept.View {
+	c.mu.Lock()
+	q := c.intercept
+	c.mu.Unlock()
+	if q == nil {
+		return nil
+	}
+	return q.List()
+}
+
+// InterceptForward resolves a queued item as Forward with optional edited bytes.
+func (c *Core) InterceptForward(id int64, raw []byte) bool {
+	c.mu.Lock()
+	q := c.intercept
+	c.mu.Unlock()
+	if q == nil {
+		return false
+	}
+	return q.Resolve(id, intercept.Forward, raw)
+}
+
+// InterceptDrop resolves a queued item as Drop.
+func (c *Core) InterceptDrop(id int64) bool {
+	c.mu.Lock()
+	q := c.intercept
+	c.mu.Unlock()
+	if q == nil {
+		return false
+	}
+	return q.Resolve(id, intercept.Drop, nil)
+}
+
+// InterceptForwardAll resolves every queued item as Forward.
+func (c *Core) InterceptForwardAll() {
+	c.mu.Lock()
+	q := c.intercept
+	c.mu.Unlock()
+	if q != nil {
+		q.ForwardAll()
+	}
+}
+
+// InterceptSetEnabled toggles request/response interception.
+func (c *Core) InterceptSetEnabled(req, resp bool) {
+	c.mu.Lock()
+	q := c.intercept
+	c.mu.Unlock()
+	if q != nil {
+		q.SetEnabled(req, resp)
+	}
 }
 
 // ProxyStatus reports whether the proxy is running and its listen address.

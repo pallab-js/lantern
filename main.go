@@ -30,10 +30,15 @@ func main() {
 	})
 
 	// Forward batched core traffic events to the frontend. The core stays
-	// Wails-free; this goroutine is the only bridge.
+	// Wails-free; these goroutines are the only bridge.
 	go func() {
 		for ev := range appSvc.core().TrafficEvents() {
 			app.Event.Emit("traffic", ev)
+		}
+	}()
+	go func() {
+		for ev := range appSvc.core().InterceptEvents() {
+			app.Event.Emit("intercept", ev)
 		}
 	}()
 

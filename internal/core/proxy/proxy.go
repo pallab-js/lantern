@@ -15,15 +15,40 @@ import (
 	"github.com/pallab-js/lantern/internal/core/store"
 )
 
+// Intercept stage and action constants.
+const (
+	InterceptRequest = iota
+	InterceptResponse
+)
+
+const (
+	ActionForward = iota
+	ActionDrop
+)
+
+// InterceptMeta describes the exchange being intercepted.
+type InterceptMeta struct {
+	Method string
+	Host   string
+	Path   string
+	Code   int
+}
+
+// InterceptFunc is called for each request/response. Returning intercepted=true
+// means the exchange was parked and the returned action applies; newRaw (if
+// non-empty) replaces the bytes sent onward. Blocking here blocks the exchange.
+type InterceptFunc func(stage int, meta InterceptMeta, raw []byte) (action int, newRaw []byte, intercepted bool)
+
 // Config configures a Proxy.
 type Config struct {
-	ListenAddr   string        // default "127.0.0.1:8080"
-	CA           *ca.CA        // required for CONNECT MITM
-	Store        *store.Store  // required; exchanges are persisted here
-	OnExchange   func(store.ExchangeMeta) // called after each stored exchange
-	Upstream     string        // optional upstream proxy "host:port"
-	MaxBodySize  int64         // cap on stored body bytes (0 = unlimited)
-	PassThrough  []string      // host globs to bypass MITM (pinned apps)
+	ListenAddr  string        // default "127.0.0.1:8080"
+	CA          *ca.CA        // required for CONNECT MITM
+	Store       *store.Store  // required; exchanges are persisted here
+	OnExchange  func(store.ExchangeMeta) // called after each stored exchange
+	Upstream    string        // optional upstream proxy "host:port"
+	MaxBodySize int64         // cap on stored body bytes (0 = unlimited)
+	PassThrough []string      // host globs to bypass MITM (pinned apps)
+	Intercept   InterceptFunc // optional request/response interception hook
 }
 
 // Proxy is the running proxy server.

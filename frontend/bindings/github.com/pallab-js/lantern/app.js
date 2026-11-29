@@ -18,6 +18,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 import * as core$0 from "./internal/core/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as intercept$0 from "./internal/core/intercept/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as store$0 from "./internal/core/store/models.js";
 
 /**
@@ -54,12 +57,59 @@ export function History(cursor, limit, host) {
 }
 
 /**
+ * InterceptDrop resolves a queued item as Drop.
+ * @param {number} id
+ * @returns {$CancellablePromise<boolean>}
+ */
+export function InterceptDrop(id) {
+    return $Call.ByID(3139618724, id);
+}
+
+/**
+ * InterceptForward resolves a queued item as Forward with optional edited bytes.
+ * @param {number} id
+ * @param {string} raw
+ * @returns {$CancellablePromise<boolean>}
+ */
+export function InterceptForward(id, raw) {
+    return $Call.ByID(1766764610, id, raw);
+}
+
+/**
+ * InterceptForwardAll resolves every queued item as Forward.
+ * @returns {$CancellablePromise<void>}
+ */
+export function InterceptForwardAll() {
+    return $Call.ByID(3088500761);
+}
+
+/**
+ * InterceptList returns the current intercept queue.
+ * @returns {$CancellablePromise<intercept$0.View[]>}
+ */
+export function InterceptList() {
+    return $Call.ByID(458531433).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType5($result);
+    }));
+}
+
+/**
+ * InterceptSetEnabled toggles request/response interception.
+ * @param {boolean} req
+ * @param {boolean} resp
+ * @returns {$CancellablePromise<void>}
+ */
+export function InterceptSetEnabled(req, resp) {
+    return $Call.ByID(356157984, req, resp);
+}
+
+/**
  * ListPresets returns all saved filter presets.
  * @returns {$CancellablePromise<store$0.Preset[]>}
  */
 export function ListPresets() {
     return $Call.ByID(1166092507).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType5($result);
+        return $$createType7($result);
     }));
 }
 
@@ -77,7 +127,7 @@ export function Ping() {
  */
 export function ProxyStatus() {
     return $Call.ByID(3054196149).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType6($result);
+        return $$createType8($result);
     }));
 }
 
@@ -135,6 +185,8 @@ const $$createType0 = store$0.Exchange.createFrom;
 const $$createType1 = $Create.Nullable($$createType0);
 const $$createType2 = store$0.ExchangeMeta.createFrom;
 const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = store$0.Preset.createFrom;
+const $$createType4 = intercept$0.View.createFrom;
 const $$createType5 = $Create.Array($$createType4);
-const $$createType6 = core$0.ProxyStatus.createFrom;
+const $$createType6 = store$0.Preset.createFrom;
+const $$createType7 = $Create.Array($$createType6);
+const $$createType8 = core$0.ProxyStatus.createFrom;

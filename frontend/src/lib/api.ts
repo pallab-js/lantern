@@ -14,9 +14,13 @@ import type {
   ExchangeMeta,
 } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Preset } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
+import type {
+  View as InterceptView,
+  InterceptEvent,
+} from "../../bindings/github.com/pallab-js/lantern/internal/core/intercept/models";
 
 export { App };
-export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta, Preset };
+export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta, Preset, InterceptView, InterceptEvent };
 
 export const isDesktop =
   typeof window !== "undefined" && !!(window as unknown as { wails?: unknown }).wails;
@@ -86,4 +90,29 @@ export async function savePreset(
 export async function deletePreset(id: number): Promise<void> {
   if (!isDesktop) return;
   return App.DeletePreset(id);
+}
+
+export async function interceptList(): Promise<InterceptView[]> {
+  if (!isDesktop) return [];
+  return App.InterceptList();
+}
+
+export async function interceptForward(id: number, raw: Uint8Array): Promise<boolean> {
+  if (!isDesktop) return false;
+  return App.InterceptForward(id, raw);
+}
+
+export async function interceptDrop(id: number): Promise<boolean> {
+  if (!isDesktop) return false;
+  return App.InterceptDrop(id);
+}
+
+export async function interceptForwardAll(): Promise<void> {
+  if (!isDesktop) return;
+  return App.InterceptForwardAll();
+}
+
+export async function interceptSetEnabled(req: boolean, resp: boolean): Promise<void> {
+  if (!isDesktop) return;
+  return App.InterceptSetEnabled(req, resp);
 }
