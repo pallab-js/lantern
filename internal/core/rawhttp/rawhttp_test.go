@@ -24,6 +24,11 @@ func rawServer(t *testing.T, resp string) (host, port string) {
 			return
 		}
 		defer c.Close()
+		// Drain the request so closing does not send a TCP RST that races the
+		// client's read of the response.
+		_ = c.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
+		buf := make([]byte, 4096)
+		_, _ = c.Read(buf)
 		_, _ = c.Write([]byte(resp))
 	}()
 	t.Cleanup(func() { ln.Close() })
