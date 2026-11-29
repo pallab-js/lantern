@@ -28,6 +28,9 @@ import * as replay$0 from "./internal/core/replay/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as store$0 from "./internal/core/store/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as workflow$0 from "./internal/core/workflow/models.js";
 
 /**
  * AutomateCancel cancels a running task.
@@ -154,6 +157,15 @@ export function DeleteRule(id) {
  */
 export function DeleteScope(id) {
     return $Call.ByID(1164592726, id);
+}
+
+/**
+ * DeleteWorkflow removes a workflow.
+ * @param {number} id
+ * @returns {$CancellablePromise<void>}
+ */
+export function DeleteWorkflow(id) {
+    return $Call.ByID(2677113795, id);
 }
 
 /**
@@ -341,6 +353,16 @@ export function ListWSMessages(requestID) {
 }
 
 /**
+ * ListWorkflows returns saved workflows.
+ * @returns {$CancellablePromise<store$0.Workflow[]>}
+ */
+export function ListWorkflows() {
+    return $Call.ByID(3028436381).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType26($result);
+    }));
+}
+
+/**
  * Ping verifies the binding round-trip (frontend -> Go -> core -> Go).
  * @returns {$CancellablePromise<string>}
  */
@@ -354,7 +376,7 @@ export function Ping() {
  */
 export function ProxyStatus() {
     return $Call.ByID(3054196149).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType25($result);
+        return $$createType27($result);
     }));
 }
 
@@ -370,7 +392,7 @@ export function ProxyStatus() {
  */
 export function ReplaySend(host, port, tls, raw, autoCL, sessionID) {
     return $Call.ByID(1516632088, host, port, tls, raw, autoCL, sessionID).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType27($result);
+        return $$createType29($result);
     }));
 }
 
@@ -382,6 +404,18 @@ export function ReplaySend(host, port, tls, raw, autoCL, sessionID) {
  */
 export function ReplayWSFrame(requestID, messageID) {
     return $Call.ByID(2311409609, requestID, messageID);
+}
+
+/**
+ * RunWorkflow executes a graph against input.
+ * @param {string} graphJSON
+ * @param {string} input
+ * @returns {$CancellablePromise<workflow$0.Result | null>}
+ */
+export function RunWorkflow(graphJSON, input) {
+    return $Call.ByID(3889876595, graphJSON, input).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType31($result);
+    }));
 }
 
 /**
@@ -403,6 +437,15 @@ export function SaveDraft(id, draft) {
  */
 export function SavePreset(name, alias, expr) {
     return $Call.ByID(1991662783, name, alias, expr);
+}
+
+/**
+ * SaveWorkflow inserts a workflow.
+ * @param {store$0.Workflow} w
+ * @returns {$CancellablePromise<number>}
+ */
+export function SaveWorkflow(w) {
+    return $Call.ByID(2806140109, w);
 }
 
 /**
@@ -442,7 +485,7 @@ export function SetScopeEnabled(on) {
  */
 export function Sitemap() {
     return $Call.ByID(3431066080).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType29($result);
+        return $$createType33($result);
     }));
 }
 
@@ -493,6 +536,15 @@ export function UpdateRule(r) {
 }
 
 /**
+ * UpdateWorkflow updates a workflow.
+ * @param {store$0.Workflow} w
+ * @returns {$CancellablePromise<void>}
+ */
+export function UpdateWorkflow(w) {
+    return $Call.ByID(3543232777, w);
+}
+
+/**
  * Version returns the core version string.
  * @returns {$CancellablePromise<string>}
  */
@@ -526,8 +578,12 @@ const $$createType21 = store$0.Session.createFrom;
 const $$createType22 = $Create.Array($$createType21);
 const $$createType23 = store$0.WSMessage.createFrom;
 const $$createType24 = $Create.Array($$createType23);
-const $$createType25 = core$0.ProxyStatus.createFrom;
-const $$createType26 = replay$0.Result.createFrom;
-const $$createType27 = $Create.Nullable($$createType26);
-const $$createType28 = store$0.SitemapNode.createFrom;
-const $$createType29 = $Create.Array($$createType28);
+const $$createType25 = store$0.Workflow.createFrom;
+const $$createType26 = $Create.Array($$createType25);
+const $$createType27 = core$0.ProxyStatus.createFrom;
+const $$createType28 = replay$0.Result.createFrom;
+const $$createType29 = $Create.Nullable($$createType28);
+const $$createType30 = workflow$0.Result.createFrom;
+const $$createType31 = $Create.Nullable($$createType30);
+const $$createType32 = store$0.SitemapNode.createFrom;
+const $$createType33 = $Create.Array($$createType32);

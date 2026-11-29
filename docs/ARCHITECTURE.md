@@ -164,6 +164,22 @@ forward → store(requests/responses) → emit "traffic" event → UI history ta
   the origin over a fresh connection). Frontend History shows a WebSocket frames
   section with per-frame replay.
 
+### Phase 9 implementation notes (Convert workflows & goja)
+
+- **workflow**: node graph executor. Node types `input`, `base64`, `url`, `hex`,
+  `hash` (md5/sha1/sha256), `jsonpath` (dotted path), `regex` (replace),
+  `js` (goja sandbox — no net/fs exposed), `ifelse` (regex branch), `output`.
+  `Run` follows edges from the input node, records per-node steps, and returns
+  the final output. Tests cover base64 roundtrip, hash+JSON, if/else branching,
+  JS nodes, and sandbox isolation (`fetch` is undefined).
+- **store**: `workflows` table (migration `0003`) + DAOs.
+- **passive**: enabled passive workflows run on each stored exchange in the
+  flush loop; when a workflow changes the request it creates an info finding.
+- **core/app**: `RunWorkflow`, workflow CRUD, passive reload; bindings
+  regenerated. Frontend adds a **Convert** section using React Flow
+  (`@xyflow/react`): node palette, draggable/connectable graph, per-node config,
+  run + output, save/load, and a passive toggle.
+
 ## Package map
 
 | Package | Responsibility | Phase |

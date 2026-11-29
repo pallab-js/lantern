@@ -14,5 +14,6 @@ export {
     ScopeRule,
     Session,
     SitemapNode,
-    WSMessage
+    WSMessage,
+    Workflow
 } from "./models.js";

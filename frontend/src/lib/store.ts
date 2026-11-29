@@ -8,6 +8,7 @@ export type SectionId =
   | "sitemap"
   | "findings"
   | "rules"
+  | "convert"
   | "settings";
 
 interface UIState {

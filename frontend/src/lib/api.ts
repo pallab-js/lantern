@@ -25,6 +25,10 @@ import type {
 import type {
   Config as AutomateConfig,
 } from "../../bindings/github.com/pallab-js/lantern/internal/core/automate/models";
+import type {
+  Result as WorkflowResult,
+} from "../../bindings/github.com/pallab-js/lantern/internal/core/workflow/models";
+import type { Workflow } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Result as ReplayResult } from "../../bindings/github.com/pallab-js/lantern/internal/core/replay/models";
 import type {
   View as InterceptView,
@@ -35,6 +39,7 @@ export { App };
 export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta, Preset, InterceptView, InterceptEvent };
 export type { Session, Collection, ReplayResult, Rule, ScopeRule, Finding, SitemapNode };
 export type { AutomateConfig, AutomateResult, AutomateSession, WSMessage };
+export type { WorkflowResult, Workflow };
 export interface AutomateProgress {
   taskId: number;
   done: number;
@@ -306,4 +311,29 @@ export async function listWSMessages(requestID: number): Promise<WSMessage[]> {
 export async function replayWSFrame(requestID: number, messageID: number): Promise<void> {
   if (!isDesktop) return;
   return App.ReplayWSFrame(requestID, messageID);
+}
+
+export async function runWorkflow(graphJSON: string, input: string): Promise<WorkflowResult | null> {
+  if (!isDesktop) return null;
+  return App.RunWorkflow(graphJSON, input);
+}
+
+export async function listWorkflows(): Promise<Workflow[]> {
+  if (!isDesktop) return [];
+  return App.ListWorkflows();
+}
+
+export async function saveWorkflow(w: Workflow): Promise<number> {
+  if (!isDesktop) return -1;
+  return App.SaveWorkflow(w);
+}
+
+export async function updateWorkflow(w: Workflow): Promise<void> {
+  if (!isDesktop) return;
+  return App.UpdateWorkflow(w);
+}
+
+export async function deleteWorkflow(id: number): Promise<void> {
+  if (!isDesktop) return;
+  return App.DeleteWorkflow(id);
 }

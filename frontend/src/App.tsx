@@ -10,6 +10,7 @@ import { AutomateFeature } from "./features/automate";
 import { SitemapFeature } from "./features/sitemap";
 import { FindingsFeature } from "./features/findings";
 import { RulesFeature } from "./features/rules";
+import { ConvertFeature } from "./features/convert";
 import { SettingsFeature } from "./features/settings";
 
 interface NavItem {
@@ -26,6 +27,7 @@ const NAV: NavItem[] = [
   { id: "sitemap", label: "Sitemap", hint: "Hosts & paths" },
   { id: "findings", label: "Findings", hint: "Report" },
   { id: "rules", label: "Rules", hint: "Match & replace" },
+  { id: "convert", label: "Convert", hint: "Workflows" },
   { id: "settings", label: "Settings", hint: "Preferences" },
 ];
 
@@ -37,6 +39,7 @@ const FEATURES: Record<SectionId, () => JSX.Element> = {
   sitemap: SitemapFeature,
   findings: FindingsFeature,
   rules: RulesFeature,
+  convert: ConvertFeature,
   settings: SettingsFeature,
 };
 

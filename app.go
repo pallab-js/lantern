@@ -6,6 +6,7 @@ import (
 	"github.com/pallab-js/lantern/internal/core/intercept"
 	"github.com/pallab-js/lantern/internal/core/replay"
 	"github.com/pallab-js/lantern/internal/core/store"
+	"github.com/pallab-js/lantern/internal/core/workflow"
 )
 
 // App is the Wails service exposed to the frontend. It is a thin adapter: every
@@ -190,3 +191,20 @@ func (a *App) ListWSMessages(requestID int64) ([]store.WSMessage, error) {
 func (a *App) ReplayWSFrame(requestID, messageID int64) error {
 	return a.engine.ReplayWSFrame(requestID, messageID)
 }
+
+// RunWorkflow executes a graph against input.
+func (a *App) RunWorkflow(graphJSON, input string) (*workflow.Result, error) {
+	return a.engine.RunWorkflow(graphJSON, input)
+}
+
+// ListWorkflows returns saved workflows.
+func (a *App) ListWorkflows() ([]store.Workflow, error) { return a.engine.ListWorkflows() }
+
+// SaveWorkflow inserts a workflow.
+func (a *App) SaveWorkflow(w store.Workflow) (int64, error) { return a.engine.SaveWorkflow(w) }
+
+// UpdateWorkflow updates a workflow.
+func (a *App) UpdateWorkflow(w store.Workflow) error { return a.engine.UpdateWorkflow(w) }
+
+// DeleteWorkflow removes a workflow.
+func (a *App) DeleteWorkflow(id int64) error { return a.engine.DeleteWorkflow(id) }

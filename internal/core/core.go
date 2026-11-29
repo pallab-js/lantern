@@ -7,6 +7,7 @@ package core
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -25,6 +26,7 @@ import (
 	"github.com/pallab-js/lantern/internal/core/rules"
 	"github.com/pallab-js/lantern/internal/core/scope"
 	"github.com/pallab-js/lantern/internal/core/store"
+	"github.com/pallab-js/lantern/internal/core/workflow"
 	"github.com/pallab-js/lantern/internal/core/ws"
 )
 
@@ -78,6 +80,14 @@ type Core struct {
 	autoEng    *automate.Engine
 	runners    map[int64]*automate.Runner
 	automateCh chan automate.Progress
+
+	passiveMu sync.Mutex
+	passive   []passiveWorkflow
+}
+
+type passiveWorkflow struct {
+	name string
+	graph workflow.Graph
 }
 
 // New constructs a Core. It performs no I/O yet.
@@ -130,6 +140,7 @@ func (c *Core) StartProxy(cfg ProxyConfig) error {
 
 	c.reloadRulesFrom(st)
 	c.reloadScopeFrom(st)
+	c.reloadPassiveFrom(st)
 
 	var pending []int64
 	var pmu sync.Mutex
@@ -225,6 +236,7 @@ func (c *Core) flushLoop(pmu *sync.Mutex, pending *[]int64) {
 			batch := append([]int64(nil), (*pending)...)
 			*pending = (*pending)[:0]
 			pmu.Unlock()
+			c.runPassive(batch)
 			select {
 			case c.trafficCh <- TrafficEvent{IDs: batch}:
 			default:
@@ -914,6 +926,134 @@ func (c *Core) ReplayWSFrame(requestID, messageID int64) error {
 		Path: ex.Meta.Path,
 	}, byte(msg.Opcode), msg.Data)
 	return err
+}
+
+// reloadPassiveFrom rebuilds the enabled passive workflow list.
+func (c *Core) reloadPassiveFrom(st *store.Store) {
+	workflows, err := st.ListWorkflows()
+	if err != nil {
+		return
+	}
+	var list []passiveWorkflow
+	for _, w := range workflows {
+		if !w.Enabled || !w.Passive {
+			continue
+		}
+		var g workflow.Graph
+		if err := json.Unmarshal([]byte(w.Graph), &g); err != nil {
+			continue
+		}
+		list = append(list, passiveWorkflow{name: w.Name, graph: g})
+	}
+	c.passiveMu.Lock()
+	c.passive = list
+	c.passiveMu.Unlock()
+}
+
+// runPassive applies passive workflows to freshly stored exchanges, creating a
+// finding when a workflow changes the request.
+func (c *Core) runPassive(ids []int64) {
+	c.passiveMu.Lock()
+	list := append([]passiveWorkflow(nil), c.passive...)
+	c.passiveMu.Unlock()
+	if len(list) == 0 {
+		return
+	}
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return
+	}
+	for _, id := range ids {
+		ex, err := st.GetExchange(id)
+		if err != nil {
+			continue
+		}
+		input := string(ex.ReqRaw)
+		for _, pw := range list {
+			res, err := workflow.Run(pw.graph, input)
+			if err != nil || res.Output == input || strings.TrimSpace(res.Output) == "" {
+				continue
+			}
+			_, _ = st.CreateFinding(store.Finding{
+				RequestID: id, Title: pw.name, Description: truncate(res.Output, 500),
+				Severity: "info", CreatedMs: time.Now().UnixMilli(),
+			})
+		}
+	}
+}
+
+func truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n] + "…"
+}
+
+// RunWorkflow executes a graph against input.
+func (c *Core) RunWorkflow(graphJSON, input string) (*workflow.Result, error) {
+	var g workflow.Graph
+	if err := json.Unmarshal([]byte(graphJSON), &g); err != nil {
+		return nil, err
+	}
+	return workflow.Run(g, input)
+}
+
+// ListWorkflows returns saved workflows.
+func (c *Core) ListWorkflows() ([]store.Workflow, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, os.ErrNotExist
+	}
+	return st.ListWorkflows()
+}
+
+// SaveWorkflow inserts a workflow and reloads passive graphs.
+func (c *Core) SaveWorkflow(w store.Workflow) (int64, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return 0, os.ErrNotExist
+	}
+	id, err := st.CreateWorkflow(w)
+	if err == nil {
+		c.reloadPassiveFrom(st)
+	}
+	return id, err
+}
+
+// UpdateWorkflow updates a workflow and reloads passive graphs.
+func (c *Core) UpdateWorkflow(w store.Workflow) error {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return os.ErrNotExist
+	}
+	if err := st.UpdateWorkflow(w); err != nil {
+		return err
+	}
+	c.reloadPassiveFrom(st)
+	return nil
+}
+
+// DeleteWorkflow removes a workflow and reloads passive graphs.
+func (c *Core) DeleteWorkflow(id int64) error {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return os.ErrNotExist
+	}
+	if err := st.DeleteWorkflow(id); err != nil {
+		return err
+	}
+	c.reloadPassiveFrom(st)
+	return nil
 }
 
 func defaultDataDir() string {

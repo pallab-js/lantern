@@ -868,5 +868,64 @@ export class WSMessage {
     }
 }
 
+/**
+ * Workflow is a saved convert/scripting graph.
+ */
+export class Workflow {
+    /**
+     * Creates a new Workflow instance.
+     * @param {Partial<Workflow>} [$$source = {}] - The source object to create the Workflow.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["id"] = 0;
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("graph" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["graph"] = "";
+        }
+        if (!("enabled" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["enabled"] = false;
+        }
+        if (!("passive" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["passive"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Workflow instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {Workflow}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new Workflow(/** @type {Partial<Workflow>} */($$parsedSource));
+    }
+}
+
 // Private type creation functions
 const $$createType0 = ExchangeMeta.createFrom;
