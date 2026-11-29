@@ -67,6 +67,31 @@ forward → store(requests/responses) → emit "traffic" event → UI history ta
   `@tanstack/react-virtual` rows; a `traffic` event invalidates the query. Split
   view fetches the raw exchange on selection. Proxy auto-starts on mount.
 
+### Phase 3 implementation notes (Intercept)
+
+- **intercept**: `queue.go` holds exchanges at a `Request` or `Response` stage.
+  The proxy consults an `InterceptFunc` hook and either forwards, drops, or
+  enqueues; `Enqueue`/`Wait`/`Resolve`/`List`/`ForwardAll` manage the queue. A
+  5-minute `Wait` timeout prevents a stuck queue from hanging the proxy.
+- **core/app**: `interceptCh` feeds `InterceptEvents`; the frontend subscribes to
+  the `intercept` event and invalidates the queue query. Methods: `InterceptList`,
+  `InterceptForward`, `InterceptDrop`, `InterceptForwardAll`, `InterceptSetEnabled`.
+
+### Phase 4 implementation notes (Replay)
+
+- **rawhttp**: byte-exact sender over TCP/TLS (never `net/http.Client`) with a
+  tolerant framing reader (chunked / Content-Length / close-delimited / bad
+  headers) and optional auto `Content-Length` repair. Exposes `Send(ctx, Target,
+  raw, Options)` returning raw response bytes + roundtrip.
+- **replay**: `Send` writes the raw request, stores the exchange with source
+  `"replay"`, and optionally links it to a session history entry. Sessions and
+  collections are persisted in `store` (`replay.go`). Tests cover status parsing
+  and session-entry linkage.
+- **core/app**: `ReplaySend` plus `ListSessions`/`CreateSession`/`SaveDraft`/
+  `ListEntries`/`ListCollections`/`CreateCollection`. The Replay view provides a
+  session sidebar, raw editor, host/port/TLS/auto-CL controls, send, and a
+  request/response tabbed viewer with per-session history.
+
 ## Package map
 
 | Package | Responsibility | Phase |

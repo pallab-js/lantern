@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/pallab-js/lantern/internal/core"
 	"github.com/pallab-js/lantern/internal/core/intercept"
+	"github.com/pallab-js/lantern/internal/core/replay"
 	"github.com/pallab-js/lantern/internal/core/store"
 )
 
@@ -78,3 +79,26 @@ func (a *App) InterceptForwardAll() { a.engine.InterceptForwardAll() }
 
 // InterceptSetEnabled toggles request/response interception.
 func (a *App) InterceptSetEnabled(req, resp bool) { a.engine.InterceptSetEnabled(req, resp) }
+
+// ReplaySend sends a raw request and stores the exchange.
+func (a *App) ReplaySend(host, port string, tls bool, raw []byte, autoCL bool, sessionID int64) (*replay.Result, error) {
+	return a.engine.ReplaySend(host, port, tls, raw, autoCL, sessionID)
+}
+
+// ListSessions returns all replay sessions.
+func (a *App) ListSessions() ([]store.Session, error) { return a.engine.ListSessions() }
+
+// CreateSession inserts a replay session.
+func (a *App) CreateSession(se store.Session) (int64, error) { return a.engine.CreateSession(se) }
+
+// SaveDraft persists a session draft.
+func (a *App) SaveDraft(id int64, draft []byte) error { return a.engine.SaveDraft(id, draft) }
+
+// ListEntries returns a session's history request ids.
+func (a *App) ListEntries(sessionID int64) ([]int64, error) { return a.engine.ListEntries(sessionID) }
+
+// ListCollections returns all replay collections.
+func (a *App) ListCollections() ([]store.Collection, error) { return a.engine.ListCollections() }
+
+// CreateCollection inserts a replay collection.
+func (a *App) CreateCollection(name string) (int64, error) { return a.engine.CreateCollection(name) }

@@ -6,6 +6,7 @@
 package core
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"sync"
@@ -15,6 +16,7 @@ import (
 	"github.com/pallab-js/lantern/internal/core/httpql"
 	"github.com/pallab-js/lantern/internal/core/intercept"
 	"github.com/pallab-js/lantern/internal/core/proxy"
+	"github.com/pallab-js/lantern/internal/core/replay"
 	"github.com/pallab-js/lantern/internal/core/store"
 )
 
@@ -252,6 +254,83 @@ func (c *Core) InterceptSetEnabled(req, resp bool) {
 	if q != nil {
 		q.SetEnabled(req, resp)
 	}
+}
+
+// ReplaySend sends a raw request and stores the exchange.
+func (c *Core) ReplaySend(host, port string, tls bool, raw []byte, autoCL bool, sessionID int64) (*replay.Result, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, os.ErrNotExist
+	}
+	return replay.Send(context.Background(), st, sessionID, replay.Target{Host: host, Port: port, TLS: tls}, raw, autoCL)
+}
+
+// ListSessions returns all replay sessions.
+func (c *Core) ListSessions() ([]store.Session, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, nil
+	}
+	return st.ListSessions()
+}
+
+// CreateSession inserts a replay session.
+func (c *Core) CreateSession(se store.Session) (int64, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return 0, os.ErrNotExist
+	}
+	return st.CreateSession(se)
+}
+
+// SaveDraft persists a session draft.
+func (c *Core) SaveDraft(id int64, draft []byte) error {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return os.ErrNotExist
+	}
+	return st.SaveDraft(id, draft)
+}
+
+// ListEntries returns a session's history request ids.
+func (c *Core) ListEntries(sessionID int64) ([]int64, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, nil
+	}
+	return st.ListEntries(sessionID)
+}
+
+// ListCollections returns all replay collections.
+func (c *Core) ListCollections() ([]store.Collection, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, nil
+	}
+	return st.ListCollections()
+}
+
+// CreateCollection inserts a replay collection.
+func (c *Core) CreateCollection(name string) (int64, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return 0, os.ErrNotExist
+	}
+	return st.CreateCollection(name)
 }
 
 // ProxyStatus reports whether the proxy is running and its listen address.

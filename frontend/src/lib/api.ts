@@ -14,6 +14,8 @@ import type {
   ExchangeMeta,
 } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Preset } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
+import type { Session, Collection } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
+import type { Result as ReplayResult } from "../../bindings/github.com/pallab-js/lantern/internal/core/replay/models";
 import type {
   View as InterceptView,
   InterceptEvent,
@@ -21,6 +23,7 @@ import type {
 
 export { App };
 export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta, Preset, InterceptView, InterceptEvent };
+export type { Session, Collection, ReplayResult };
 
 export const isDesktop =
   typeof window !== "undefined" && !!(window as unknown as { wails?: unknown }).wails;
@@ -115,4 +118,46 @@ export async function interceptForwardAll(): Promise<void> {
 export async function interceptSetEnabled(req: boolean, resp: boolean): Promise<void> {
   if (!isDesktop) return;
   return App.InterceptSetEnabled(req, resp);
+}
+
+export async function replaySend(
+  host: string,
+  port: string,
+  tls: boolean,
+  raw: Uint8Array,
+  autoCL: boolean,
+  sessionID: number,
+): Promise<ReplayResult | null> {
+  if (!isDesktop) return null;
+  return App.ReplaySend(host, port, tls, raw, autoCL, sessionID);
+}
+
+export async function listSessions(): Promise<Session[]> {
+  if (!isDesktop) return [];
+  return App.ListSessions();
+}
+
+export async function createSession(se: Session): Promise<number> {
+  if (!isDesktop) return -1;
+  return App.CreateSession(se);
+}
+
+export async function saveDraft(id: number, draft: Uint8Array): Promise<void> {
+  if (!isDesktop) return;
+  return App.SaveDraft(id, draft);
+}
+
+export async function listEntries(sessionID: number): Promise<number[]> {
+  if (!isDesktop) return [];
+  return App.ListEntries(sessionID);
+}
+
+export async function listCollections(): Promise<Collection[]> {
+  if (!isDesktop) return [];
+  return App.ListCollections();
+}
+
+export async function createCollection(name: string): Promise<number> {
+  if (!isDesktop) return -1;
+  return App.CreateCollection(name);
 }

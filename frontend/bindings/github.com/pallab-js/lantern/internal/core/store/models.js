@@ -7,6 +7,44 @@
 import { Create as $Create } from "@wailsio/runtime";
 
 /**
+ * Collection is a named group of replay sessions.
+ */
+export class Collection {
+    /**
+     * Creates a new Collection instance.
+     * @param {Partial<Collection>} [$$source = {}] - The source object to create the Collection.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["id"] = 0;
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Collection instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {Collection}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new Collection(/** @type {Partial<Collection>} */($$parsedSource));
+    }
+}
+
+/**
  * Exchange is a full request/response pair including raw bytes.
  */
 export class Exchange {
@@ -243,6 +281,83 @@ export class Preset {
     static createFrom($$source = {}) {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new Preset(/** @type {Partial<Preset>} */($$parsedSource));
+    }
+}
+
+/**
+ * Session is a replay session (a tab) with a target and draft.
+ */
+export class Session {
+    /**
+     * Creates a new Session instance.
+     * @param {Partial<Session>} [$$source = {}] - The source object to create the Session.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["id"] = 0;
+        }
+        if (!("collection" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["collection"] = 0;
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("host" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["host"] = "";
+        }
+        if (!("port" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["port"] = 0;
+        }
+        if (!("tls" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["tls"] = false;
+        }
+        if (!("draft" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["draft"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Session instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {Session}
+     */
+    static createFrom($$source = {}) {
+        const $$createField6_0 = $Create.ByteSlice;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("draft" in $$parsedSource) {
+            $$parsedSource["draft"] = $$createField6_0($$parsedSource["draft"]);
+        }
+        return new Session(/** @type {Partial<Session>} */($$parsedSource));
     }
 }
 

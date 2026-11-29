@@ -21,7 +21,28 @@ import * as core$0 from "./internal/core/models.js";
 import * as intercept$0 from "./internal/core/intercept/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as replay$0 from "./internal/core/replay/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as store$0 from "./internal/core/store/models.js";
+
+/**
+ * CreateCollection inserts a replay collection.
+ * @param {string} name
+ * @returns {$CancellablePromise<number>}
+ */
+export function CreateCollection(name) {
+    return $Call.ByID(2603031537, name);
+}
+
+/**
+ * CreateSession inserts a replay session.
+ * @param {store$0.Session} se
+ * @returns {$CancellablePromise<number>}
+ */
+export function CreateSession(se) {
+    return $Call.ByID(2952361431, se);
+}
 
 /**
  * DeletePreset removes a filter preset by id.
@@ -104,12 +125,43 @@ export function InterceptSetEnabled(req, resp) {
 }
 
 /**
+ * ListCollections returns all replay collections.
+ * @returns {$CancellablePromise<store$0.Collection[]>}
+ */
+export function ListCollections() {
+    return $Call.ByID(556071850).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType7($result);
+    }));
+}
+
+/**
+ * ListEntries returns a session's history request ids.
+ * @param {number} sessionID
+ * @returns {$CancellablePromise<number[]>}
+ */
+export function ListEntries(sessionID) {
+    return $Call.ByID(3068416191, sessionID).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType8($result);
+    }));
+}
+
+/**
  * ListPresets returns all saved filter presets.
  * @returns {$CancellablePromise<store$0.Preset[]>}
  */
 export function ListPresets() {
     return $Call.ByID(1166092507).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType7($result);
+        return $$createType10($result);
+    }));
+}
+
+/**
+ * ListSessions returns all replay sessions.
+ * @returns {$CancellablePromise<store$0.Session[]>}
+ */
+export function ListSessions() {
+    return $Call.ByID(827108744).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType12($result);
     }));
 }
 
@@ -127,8 +179,34 @@ export function Ping() {
  */
 export function ProxyStatus() {
     return $Call.ByID(3054196149).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType8($result);
+        return $$createType13($result);
     }));
+}
+
+/**
+ * ReplaySend sends a raw request and stores the exchange.
+ * @param {string} host
+ * @param {string} port
+ * @param {boolean} tls
+ * @param {string} raw
+ * @param {boolean} autoCL
+ * @param {number} sessionID
+ * @returns {$CancellablePromise<replay$0.Result | null>}
+ */
+export function ReplaySend(host, port, tls, raw, autoCL, sessionID) {
+    return $Call.ByID(1516632088, host, port, tls, raw, autoCL, sessionID).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType15($result);
+    }));
+}
+
+/**
+ * SaveDraft persists a session draft.
+ * @param {number} id
+ * @param {string} draft
+ * @returns {$CancellablePromise<void>}
+ */
+export function SaveDraft(id, draft) {
+    return $Call.ByID(3025273299, id, draft);
 }
 
 /**
@@ -187,6 +265,13 @@ const $$createType2 = store$0.ExchangeMeta.createFrom;
 const $$createType3 = $Create.Array($$createType2);
 const $$createType4 = intercept$0.View.createFrom;
 const $$createType5 = $Create.Array($$createType4);
-const $$createType6 = store$0.Preset.createFrom;
+const $$createType6 = store$0.Collection.createFrom;
 const $$createType7 = $Create.Array($$createType6);
-const $$createType8 = core$0.ProxyStatus.createFrom;
+const $$createType8 = $Create.Array($Create.Any);
+const $$createType9 = store$0.Preset.createFrom;
+const $$createType10 = $Create.Array($$createType9);
+const $$createType11 = store$0.Session.createFrom;
+const $$createType12 = $Create.Array($$createType11);
+const $$createType13 = core$0.ProxyStatus.createFrom;
+const $$createType14 = replay$0.Result.createFrom;
+const $$createType15 = $Create.Nullable($$createType14);
