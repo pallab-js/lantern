@@ -70,6 +70,17 @@ Common developer tasks are wrapped in the `Makefile` (`make check`, `make dev`,
 frontend tests; `internal/core/integration_test.go` is an end-to-end dogfood test
 (browse → search → replay → report).
 
+## Frontend tests
+
+```sh
+pnpm -C frontend test          # Vitest unit tests
+pnpm -C frontend test:e2e      # Playwright smoke tests (starts Vite dev server)
+```
+
+Playwright e2e runs the frontend in browser mode (Wails bindings are mocked), so
+it is useful for UI smoke/regression checks but not a replacement for desktop
+`wails3 dev` verification.
+
 ## Project layout
 
 | Path | Purpose |
