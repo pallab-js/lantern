@@ -7,8 +7,25 @@ Caido: intercept, inspect, replay, and fuzz HTTP(S)/WebSocket traffic for
 **authorized** security testing. It runs entirely on your machine — one folder,
 no account, no cloud, no telemetry.
 
-> **Status:** early work in progress (Phase 0). Not yet usable. See the roadmap
-> in [`docs/PLAN.md`](docs/PLAN.md).
+> **Status:** MVP — phases 0–9 implemented (capture → search → replay → fuzz →
+> report). macOS build available; see [`docs/PLAN.md`](docs/PLAN.md) for the
+> roadmap and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for design notes.
+
+## Features
+
+- **Capture** — CONNECT MITM proxy for HTTP/1.1 and HTTPS, pass-through for
+  pinned apps, WebSocket frame capture, live history (virtualized, cursor-paged).
+- **Search** — HTTPQL filter bar with saved presets over an FTS5 index.
+- **Intercept** — hold, edit, forward or drop requests/responses.
+- **Replay** — raw request editor with sessions, collections and history.
+- **Automate** — payload sets (list/range/file/matrix), processors, strategies,
+  a worker pool with pause/resume/cancel and persisted results.
+- **Rules & Scope** — ordered match & replace (plain + regex) and allow/deny host
+  globs applied in the proxy path.
+- **Sitemap & Findings** — derived host/path tree, findings CRUD, and exports
+  (cURL, HAR, raw, Markdown).
+- **Convert** — React Flow node graph with base64/URL/hex/hash/JSON/regex/JS
+  (goja sandbox) nodes; passive workflows tag traffic as findings.
 
 ## ⚠️ Authorized use only
 
@@ -43,13 +60,15 @@ Then:
 
 ```sh
 pnpm -C frontend install
-wails3 generate bindings      # regenerate TS bindings after Go service changes
+wails3 generate bindings      # regenerate bindings after Go service changes
 wails3 dev                    # run in development mode
-wails3 build                  # production build
+PACKAGE_MANAGER=pnpm wails3 build   # production build (pnpm; default is npm)
 ```
 
 Common developer tasks are wrapped in the `Makefile` (`make check`, `make dev`,
-`make build`, ...).
+`make build`, ...). `make check` runs `go vet`, `go test`, frontend typecheck and
+frontend tests; `internal/core/integration_test.go` is an end-to-end dogfood test
+(browse → search → replay → report).
 
 ## Project layout
 
