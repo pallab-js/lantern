@@ -13,11 +13,13 @@ import (
 var assets embed.FS
 
 func main() {
+	appSvc := NewApp()
+
 	app := application.New(application.Options{
 		Name:        "Lantern",
 		Description: "Local-first web proxy & request-testing toolkit",
 		Services: []application.Service{
-			application.NewService(NewApp()),
+			application.NewService(appSvc),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -26,6 +28,14 @@ func main() {
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
 	})
+
+	// Forward batched core traffic events to the frontend. The core stays
+	// Wails-free; this goroutine is the only bridge.
+	go func() {
+		for ev := range appSvc.core().TrafficEvents() {
+			app.Event.Emit("traffic", ev)
+		}
+	}()
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:  "Lantern",

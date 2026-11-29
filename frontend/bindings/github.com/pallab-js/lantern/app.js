@@ -13,6 +13,37 @@
 // @ts-ignore: Unused imports
 import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Create } from "@wailsio/runtime";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as core$0 from "./internal/core/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as store$0 from "./internal/core/store/models.js";
+
+/**
+ * GetExchange returns a single exchange with raw request/response bytes.
+ * @param {number} id
+ * @returns {$CancellablePromise<store$0.Exchange | null>}
+ */
+export function GetExchange(id) {
+    return $Call.ByID(1369735750, id).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType1($result);
+    }));
+}
+
+/**
+ * History returns a page of exchange metadata (cursor pagination).
+ * @param {number} cursor
+ * @param {number} limit
+ * @param {string} host
+ * @returns {$CancellablePromise<store$0.ExchangeMeta[]>}
+ */
+export function History(cursor, limit, host) {
+    return $Call.ByID(2171091415, cursor, limit, host).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType3($result);
+    }));
+}
+
 /**
  * Ping verifies the binding round-trip (frontend -> Go -> core -> Go).
  * @returns {$CancellablePromise<string>}
@@ -22,9 +53,43 @@ export function Ping() {
 }
 
 /**
+ * ProxyStatus reports the proxy state.
+ * @returns {$CancellablePromise<core$0.ProxyStatus>}
+ */
+export function ProxyStatus() {
+    return $Call.ByID(3054196149).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType4($result);
+    }));
+}
+
+/**
+ * StartProxy starts the proxy listener with the given configuration.
+ * @param {core$0.ProxyConfig} cfg
+ * @returns {$CancellablePromise<void>}
+ */
+export function StartProxy(cfg) {
+    return $Call.ByID(2835838209, cfg);
+}
+
+/**
+ * StopProxy stops the proxy listener.
+ * @returns {$CancellablePromise<void>}
+ */
+export function StopProxy() {
+    return $Call.ByID(3345047379);
+}
+
+/**
  * Version returns the core version string.
  * @returns {$CancellablePromise<string>}
  */
 export function Version() {
     return $Call.ByID(2431199839);
 }
+
+// Private type creation functions
+const $$createType0 = store$0.Exchange.createFrom;
+const $$createType1 = $Create.Nullable($$createType0);
+const $$createType2 = store$0.ExchangeMeta.createFrom;
+const $$createType3 = $Create.Array($$createType2);
+const $$createType4 = core$0.ProxyStatus.createFrom;

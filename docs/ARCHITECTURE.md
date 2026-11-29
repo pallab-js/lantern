@@ -41,6 +41,32 @@ Go core (internal/core) — NO Wails imports
 `browser → proxy listener → CONNECT? → TLS MITM (leaf minted by ca) → rawhttp
 forward → store(requests/responses) → emit "traffic" event → UI history table`.
 
+### Phase 1 implementation notes
+
+- **store**: `modernc.org/sqlite`, WAL + `synchronous=NORMAL`, single connection
+  (`SetMaxOpenConns(1)`) to avoid `SQLITE_BUSY`. Numbered migrations embedded
+  from `store/migrations`. Raw bodies stored uncompressed for now (zstd is a
+  later optimization). History uses cursor pagination (`id < ? ORDER BY id DESC
+  LIMIT ?`).
+- **ca**: ECDSA P-256 root CA (`ca.crt` 0644, `ca.key` 0600, dir 0700). Per-host
+  leaves minted lazily with DNS or IP SANs, cached in memory and on disk
+  (`leaves/<sha256>.pem`, 0600).
+- **proxy**: custom CONNECT-MITM loop. CONNECT is answered `200`, then TLS is
+  terminated with a minted leaf and HTTP/1.1 requests are served. Plain
+  (absolute-form) HTTP is forwarded directly. Hop-by-hop headers are stripped and
+  `Connection: close` is sent to the origin (one origin connection per request);
+  client keep-alive is honored when the response is framed (Content-Length or
+  chunked). Pass-through host globs bypass MITM. Origin TLS certificates are not
+  verified by default (testing tool; self-signed internal hosts are common).
+- **core**: owns store + CA + proxy lifecycle. `StartProxy`/`StopProxy` manage a
+  default project at `<UserConfigDir>/lantern/project.lantern` and CA at
+  `<UserConfigDir>/lantern/ca`. New exchange ids are batched (100 ms) and emitted
+  on a channel; `main.go` forwards them to the frontend as the `traffic` event.
+  The core never imports Wails.
+- **frontend History**: TanStack Query `useInfiniteQuery` (cursor pages of 200) +
+  `@tanstack/react-virtual` rows; a `traffic` event invalidates the query. Split
+  view fetches the raw exchange on selection. Proxy auto-starts on mount.
+
 ## Package map
 
 | Package | Responsibility | Phase |

@@ -5,8 +5,17 @@
 // (e.g. under Playwright against the Vite dev server) we fall back to mocks so
 // UI work does not require the Go side to be running.
 import { App } from "../../bindings/github.com/pallab-js/lantern";
+import type {
+  ProxyConfig,
+  ProxyStatus,
+} from "../../bindings/github.com/pallab-js/lantern/internal/core/models";
+import type {
+  Exchange,
+  ExchangeMeta,
+} from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 
 export { App };
+export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta };
 
 export const isDesktop =
   typeof window !== "undefined" && !!(window as unknown as { wails?: unknown }).wails;
@@ -19,4 +28,33 @@ export async function ping(): Promise<string> {
 export async function version(): Promise<string> {
   if (!isDesktop) return "0.1.0-mock";
   return App.Version();
+}
+
+export async function startProxy(cfg: ProxyConfig): Promise<void> {
+  if (!isDesktop) return;
+  return App.StartProxy(cfg);
+}
+
+export async function stopProxy(): Promise<void> {
+  if (!isDesktop) return;
+  return App.StopProxy();
+}
+
+export async function proxyStatus(): Promise<ProxyStatus> {
+  if (!isDesktop) return { running: false, addr: "" } as ProxyStatus;
+  return App.ProxyStatus();
+}
+
+export async function history(
+  cursor: number,
+  limit: number,
+  host = "",
+): Promise<ExchangeMeta[]> {
+  if (!isDesktop) return [];
+  return App.History(cursor, limit, host);
+}
+
+export async function getExchange(id: number): Promise<Exchange | null> {
+  if (!isDesktop) return null;
+  return App.GetExchange(id);
 }

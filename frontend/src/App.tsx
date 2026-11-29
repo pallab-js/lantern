@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useUIStore, type SectionId } from "./lib/store";
 import { installHotkeyListener } from "./lib/hotkeys";
-import { ping, version } from "./lib/api";
+import { ping, proxyStatus, version } from "./lib/api";
 import { HistoryFeature } from "./features/history";
 import { InterceptFeature } from "./features/intercept";
 import { ReplayFeature } from "./features/replay";
@@ -44,6 +44,7 @@ export default function App() {
   const activeSection = useUIStore((s) => s.activeSection);
   const setActiveSection = useUIStore((s) => s.setActiveSection);
   const ver = useQuery({ queryKey: ["version"], queryFn: version });
+  const proxy = useQuery({ queryKey: ["proxyStatus"], queryFn: proxyStatus });
   const pong = useQuery({ queryKey: ["ping"], queryFn: ping, enabled: false });
 
   useEffect(() => installHotkeyListener(), []);
@@ -96,10 +97,15 @@ export default function App() {
 
       <footer className="pointer-events-none absolute bottom-0 left-52 right-0 flex h-8 items-center justify-between border-t border-border bg-card px-3 text-xs text-muted-foreground">
         <span className="pointer-events-auto flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-destructive" />
-          proxy down
+          <span
+            className={
+              "inline-block h-2 w-2 rounded-full " +
+              (proxy.data?.running ? "bg-success" : "bg-destructive")
+            }
+          />
+          {proxy.data?.running ? "proxy up" : "proxy down"}
           <span className="text-border">|</span>
-          127.0.0.1:8080
+          {proxy.data?.addr || "127.0.0.1:8080"}
         </span>
         <span className="pointer-events-auto">
           core {ver.data ?? "…"}
