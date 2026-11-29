@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Lantern
+Comment=Local-first web proxy and request-testing toolkit
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/lantern %u
+Terminal=false
+Type=Application
+Icon=lantern
+Categories=Utility;
+StartupWMClass=lantern
+
+ 

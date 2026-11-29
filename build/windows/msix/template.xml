@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MsixPackagingToolTemplate
+    xmlns="http://schemas.microsoft.com/msix/packaging/msixpackagingtool/template/2022">
+    <Settings
+        AllowTelemetry="false"
+        ApplyACLsToPackageFiles="true"
+        GenerateCommandLineFile="true"
+        AllowPromptForPassword="false">
+    </Settings>
+    <Installer
+        Path="lantern"
+        Arguments=""
+        InstallLocation="C:\Program Files\Lantern contributors\Lantern">
+    </Installer>
+    <PackageInformation
+        PackageName="Lantern"
+        PackageDisplayName="Lantern"
+        PublisherName="CN=Lantern contributors"
+        PublisherDisplayName="Lantern contributors"
+        Version="0.1.0.0"
+        PackageDescription="Local-first web proxy and request-testing toolkit">
+        <Capabilities>
+            <Capability Name="runFullTrust" />
+            
+        </Capabilities>
+        <Applications>
+            <Application
+                Id="lantern.localhost"
+                Description="Local-first web proxy and request-testing toolkit"
+                DisplayName="Lantern"
+                ExecutableName="lantern"
+                EntryPoint="Windows.FullTrustApplication">
+                
+            </Application>
+        </Applications>
+        <Resources>
+            <Resource Language="en-us" />
+        </Resources>
+        <Dependencies>
+            <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
+        </Dependencies>
+        <Properties>
+            <Framework>false</Framework>
+            <DisplayName>Lantern</DisplayName>
+            <PublisherDisplayName>Lantern contributors</PublisherDisplayName>
+            <Description>Local-first web proxy and request-testing toolkit</Description>
+            <Logo>Assets\AppIcon.png</Logo>
+        </Properties>
+    </PackageInformation>
+    <SaveLocation PackagePath="lantern.msix" />
+    <PackageIntegrity>
+        <CertificatePath></CertificatePath>
+    </PackageIntegrity>
+</MsixPackagingToolTemplate>

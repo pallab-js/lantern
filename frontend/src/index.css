@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Lantern design tokens. Dark theme first; a light theme is a variable swap. */
+:root {
+  --background: 17 19 24;
+  --foreground: 229 231 235;
+  --muted: 31 35 43;
+  --muted-foreground: 156 163 175;
+  --card: 24 27 34;
+  --card-foreground: 229 231 235;
+  --border: 44 49 60;
+  --input: 44 49 60;
+  --ring: 99 102 241;
+  --primary: 99 102 241;
+  --primary-foreground: 255 255 255;
+  --accent: 31 35 43;
+  --accent-foreground: 229 231 235;
+  --destructive: 239 68 68;
+  --success: 34 197 94;
+  --warning: 234 179 8;
+  --info: 59 130 246;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: rgb(var(--background));
+  --color-foreground: rgb(var(--foreground));
+  --color-muted: rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-card: rgb(var(--card));
+  --color-card-foreground: rgb(var(--card-foreground));
+  --color-border: rgb(var(--border));
+  --color-input: rgb(var(--input));
+  --color-ring: rgb(var(--ring));
+  --color-primary: rgb(var(--primary));
+  --color-primary-foreground: rgb(var(--primary-foreground));
+  --color-accent: rgb(var(--accent));
+  --color-accent-foreground: rgb(var(--accent-foreground));
+  --color-destructive: rgb(var(--destructive));
+  --color-success: rgb(var(--success));
+  --color-warning: rgb(var(--warning));
+  --color-info: rgb(var(--info));
+  --radius-lg: var(--radius);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background-color: rgb(var(--background));
+  color: rgb(var(--foreground));
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
