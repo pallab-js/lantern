@@ -36,6 +36,25 @@ export function CreateCollection(name) {
 }
 
 /**
+ * CreateRule inserts a rule.
+ * @param {store$0.Rule} r
+ * @returns {$CancellablePromise<number>}
+ */
+export function CreateRule(r) {
+    return $Call.ByID(487083315, r);
+}
+
+/**
+ * CreateScope inserts a scope rule.
+ * @param {string} kind
+ * @param {string} pattern
+ * @returns {$CancellablePromise<number>}
+ */
+export function CreateScope(kind, pattern) {
+    return $Call.ByID(359453643, kind, pattern);
+}
+
+/**
  * CreateSession inserts a replay session.
  * @param {store$0.Session} se
  * @returns {$CancellablePromise<number>}
@@ -51,6 +70,24 @@ export function CreateSession(se) {
  */
 export function DeletePreset(id) {
     return $Call.ByID(1258145785, id);
+}
+
+/**
+ * DeleteRule removes a rule.
+ * @param {number} id
+ * @returns {$CancellablePromise<void>}
+ */
+export function DeleteRule(id) {
+    return $Call.ByID(4007199332, id);
+}
+
+/**
+ * DeleteScope removes a scope rule.
+ * @param {number} id
+ * @returns {$CancellablePromise<void>}
+ */
+export function DeleteScope(id) {
+    return $Call.ByID(1164592726, id);
 }
 
 /**
@@ -156,12 +193,32 @@ export function ListPresets() {
 }
 
 /**
+ * ListRules returns all match & replace rules.
+ * @returns {$CancellablePromise<store$0.Rule[]>}
+ */
+export function ListRules() {
+    return $Call.ByID(3904135444).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType12($result);
+    }));
+}
+
+/**
+ * ListScope returns all scope rules.
+ * @returns {$CancellablePromise<store$0.ScopeRule[]>}
+ */
+export function ListScope() {
+    return $Call.ByID(1547010359).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType14($result);
+    }));
+}
+
+/**
  * ListSessions returns all replay sessions.
  * @returns {$CancellablePromise<store$0.Session[]>}
  */
 export function ListSessions() {
     return $Call.ByID(827108744).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType12($result);
+        return $$createType16($result);
     }));
 }
 
@@ -179,7 +236,7 @@ export function Ping() {
  */
 export function ProxyStatus() {
     return $Call.ByID(3054196149).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType13($result);
+        return $$createType17($result);
     }));
 }
 
@@ -195,7 +252,7 @@ export function ProxyStatus() {
  */
 export function ReplaySend(host, port, tls, raw, autoCL, sessionID) {
     return $Call.ByID(1516632088, host, port, tls, raw, autoCL, sessionID).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType15($result);
+        return $$createType19($result);
     }));
 }
 
@@ -234,6 +291,24 @@ export function Search(query, cursor, limit) {
 }
 
 /**
+ * SetRulesEnabled toggles rule application.
+ * @param {boolean} on
+ * @returns {$CancellablePromise<void>}
+ */
+export function SetRulesEnabled(on) {
+    return $Call.ByID(382426735, on);
+}
+
+/**
+ * SetScopeEnabled toggles scope evaluation.
+ * @param {boolean} on
+ * @returns {$CancellablePromise<void>}
+ */
+export function SetScopeEnabled(on) {
+    return $Call.ByID(205193850, on);
+}
+
+/**
  * StartProxy starts the proxy listener with the given configuration.
  * @param {core$0.ProxyConfig} cfg
  * @returns {$CancellablePromise<void>}
@@ -248,6 +323,26 @@ export function StartProxy(cfg) {
  */
 export function StopProxy() {
     return $Call.ByID(3345047379);
+}
+
+/**
+ * TestRules applies the current rules to raw and returns the result.
+ * @param {string} target
+ * @param {string} raw
+ * @param {boolean} inScope
+ * @returns {$CancellablePromise<[string, boolean]>}
+ */
+export function TestRules(target, raw, inScope) {
+    return $Call.ByID(3201229640, target, raw, inScope);
+}
+
+/**
+ * UpdateRule updates a rule.
+ * @param {store$0.Rule} r
+ * @returns {$CancellablePromise<void>}
+ */
+export function UpdateRule(r) {
+    return $Call.ByID(480709666, r);
 }
 
 /**
@@ -270,8 +365,12 @@ const $$createType7 = $Create.Array($$createType6);
 const $$createType8 = $Create.Array($Create.Any);
 const $$createType9 = store$0.Preset.createFrom;
 const $$createType10 = $Create.Array($$createType9);
-const $$createType11 = store$0.Session.createFrom;
+const $$createType11 = store$0.Rule.createFrom;
 const $$createType12 = $Create.Array($$createType11);
-const $$createType13 = core$0.ProxyStatus.createFrom;
-const $$createType14 = replay$0.Result.createFrom;
-const $$createType15 = $Create.Nullable($$createType14);
+const $$createType13 = store$0.ScopeRule.createFrom;
+const $$createType14 = $Create.Array($$createType13);
+const $$createType15 = store$0.Session.createFrom;
+const $$createType16 = $Create.Array($$createType15);
+const $$createType17 = core$0.ProxyStatus.createFrom;
+const $$createType18 = replay$0.Result.createFrom;
+const $$createType19 = $Create.Nullable($$createType18);

@@ -15,6 +15,7 @@ import type {
 } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Preset } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Session, Collection } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
+import type { Rule, ScopeRule } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Result as ReplayResult } from "../../bindings/github.com/pallab-js/lantern/internal/core/replay/models";
 import type {
   View as InterceptView,
@@ -23,7 +24,7 @@ import type {
 
 export { App };
 export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta, Preset, InterceptView, InterceptEvent };
-export type { Session, Collection, ReplayResult };
+export type { Session, Collection, ReplayResult, Rule, ScopeRule };
 
 export const isDesktop =
   typeof window !== "undefined" && !!(window as unknown as { wails?: unknown }).wails;
@@ -160,4 +161,59 @@ export async function listCollections(): Promise<Collection[]> {
 export async function createCollection(name: string): Promise<number> {
   if (!isDesktop) return -1;
   return App.CreateCollection(name);
+}
+
+export async function listRules(): Promise<Rule[]> {
+  if (!isDesktop) return [];
+  return App.ListRules();
+}
+
+export async function createRule(r: Rule): Promise<number> {
+  if (!isDesktop) return -1;
+  return App.CreateRule(r);
+}
+
+export async function updateRule(r: Rule): Promise<void> {
+  if (!isDesktop) return;
+  return App.UpdateRule(r);
+}
+
+export async function deleteRule(id: number): Promise<void> {
+  if (!isDesktop) return;
+  return App.DeleteRule(id);
+}
+
+export async function setRulesEnabled(on: boolean): Promise<void> {
+  if (!isDesktop) return;
+  return App.SetRulesEnabled(on);
+}
+
+export async function listScope(): Promise<ScopeRule[]> {
+  if (!isDesktop) return [];
+  return App.ListScope();
+}
+
+export async function createScope(kind: string, pattern: string): Promise<number> {
+  if (!isDesktop) return -1;
+  return App.CreateScope(kind, pattern);
+}
+
+export async function deleteScope(id: number): Promise<void> {
+  if (!isDesktop) return;
+  return App.DeleteScope(id);
+}
+
+export async function setScopeEnabled(on: boolean): Promise<void> {
+  if (!isDesktop) return;
+  return App.SetScopeEnabled(on);
+}
+
+export async function testRules(
+  target: string,
+  raw: Uint8Array,
+  inScope: boolean,
+): Promise<{ result: string; changed: boolean }> {
+  if (!isDesktop) return { result: "", changed: false };
+  const [result, changed] = await App.TestRules(target, raw, inScope);
+  return { result, changed };
 }

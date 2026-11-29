@@ -92,6 +92,27 @@ forward → store(requests/responses) → emit "traffic" event → UI history ta
   session sidebar, raw editor, host/port/TLS/auto-CL controls, send, and a
   request/response tabbed viewer with per-session history.
 
+### Phase 5 implementation notes (Rules & Scope)
+
+- **rules**: ordered match & replace over a named section (`req_line`,
+  `req_header`, `req_body`, `resp_status`, `resp_header`, `resp_body`). Plain
+  strings use `bytes.ReplaceAll`; regex uses `regexp.ReplaceAll` with `$1`/`${1}`
+  group expansion. Rules sort by `ord`; `scope_only` rules are skipped when the
+  host is out of scope. Rewriting a body recalculates an existing
+  `Content-Length` header (chunked/close-delimited bodies are left alone).
+- **scope**: ordered allow/deny host globs (`path.Match`, case-insensitive).
+  No rules = everything in scope; a matching deny always wins; otherwise a
+  matching allow is required when any allow rules exist.
+- **proxy**: new `Scope` and `Transform` hooks. Scope is evaluated once per
+  exchange; the request transform runs on the origin-form outbound bytes and the
+  response transform on the raw response. `record` persists `in_scope` and a new
+  `modified` flag (migration `0002`, tracked by a `meta` migration ledger so
+  non-idempotent `ALTER TABLE` runs once).
+- **core/app**: rule/scope CRUD with engine reload, `SetRulesEnabled`/
+  `SetScopeEnabled`, and `TestRules` for the live tester. Frontend: Rules view
+  (add/toggle/reorder/delete + live tester), Scope view (allow/deny list), and an
+  "in scope only" filter in History.
+
 ## Package map
 
 | Package | Responsibility | Phase |

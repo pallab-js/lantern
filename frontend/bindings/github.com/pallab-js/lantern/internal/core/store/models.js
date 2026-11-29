@@ -285,6 +285,139 @@ export class Preset {
 }
 
 /**
+ * Rule is one ordered match & replace rule.
+ */
+export class Rule {
+    /**
+     * Creates a new Rule instance.
+     * @param {Partial<Rule>} [$$source = {}] - The source object to create the Rule.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["id"] = 0;
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("enabled" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["enabled"] = false;
+        }
+        if (!("target" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["target"] = "";
+        }
+        if (!("matcher" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["matcher"] = "";
+        }
+        if (!("isRegex" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["isRegex"] = false;
+        }
+        if (!("replacement" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["replacement"] = "";
+        }
+        if (!("scopeOnly" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["scopeOnly"] = false;
+        }
+        if (!("ord" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["ord"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Rule instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {Rule}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new Rule(/** @type {Partial<Rule>} */($$parsedSource));
+    }
+}
+
+/**
+ * ScopeRule is an allow/deny host glob.
+ */
+export class ScopeRule {
+    /**
+     * Creates a new ScopeRule instance.
+     * @param {Partial<ScopeRule>} [$$source = {}] - The source object to create the ScopeRule.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["id"] = 0;
+        }
+        if (!("kind" in $$source)) {
+            /**
+             * "allow" | "deny"
+             * @member
+             * @type {string}
+             */
+            this["kind"] = "";
+        }
+        if (!("pattern" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["pattern"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ScopeRule instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {ScopeRule}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ScopeRule(/** @type {Partial<ScopeRule>} */($$parsedSource));
+    }
+}
+
+/**
  * Session is a replay session (a tab) with a target and draft.
  */
 export class Session {

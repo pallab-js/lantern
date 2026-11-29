@@ -44,6 +44,7 @@ type NewRequest struct {
 	HTTPVer   string
 	Raw       []byte
 	InScope   bool
+	Modified  bool
 	OriginID  int64
 	CreatedMs int64
 }
@@ -54,10 +55,10 @@ func (s *Store) InsertRequest(r NewRequest) (int64, error) {
 	res, err := s.db.Exec(
 		`INSERT INTO requests
        (source, tls, host, port, method, path, ext, http_ver, raw, raw_len,
-        created_ms, in_scope, origin_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        created_ms, in_scope, modified, origin_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		r.Source, b2i(r.TLS), r.Host, r.Port, r.Method, r.Path, ext, r.HTTPVer,
-		r.Raw, len(r.Raw), r.CreatedMs, b2i(r.InScope), nullInt(r.OriginID),
+		r.Raw, len(r.Raw), r.CreatedMs, b2i(r.InScope), b2i(r.Modified), nullInt(r.OriginID),
 	)
 	if err != nil {
 		return 0, fmt.Errorf("insert request: %w", err)

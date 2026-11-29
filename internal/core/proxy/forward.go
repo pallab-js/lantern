@@ -35,6 +35,19 @@ func (p *Proxy) exchange(client net.Conn, _ *bufio.Reader, req *request, default
 	}
 	outbound := buildOutbound(req, outTarget)
 
+	// Scope + rule rewriting (request).
+	inScope := true
+	if p.cfg.Scope != nil {
+		inScope = p.cfg.Scope(host)
+	}
+	modified := false
+	if p.cfg.Transform != nil {
+		if nr, mod := p.cfg.Transform(TransformRequest, host, inScope, outbound); mod {
+			outbound = nr
+			modified = true
+		}
+	}
+
 	// Request interception (may block on the UI queue).
 	if p.cfg.Intercept != nil {
 		action, newRaw, do := p.cfg.Intercept(InterceptRequest, InterceptMeta{
@@ -74,7 +87,15 @@ func (p *Proxy) exchange(client net.Conn, _ *bufio.Reader, req *request, default
 		}
 	}
 
-	p.record(req, resp, host, port, useTLS, rt)
+	// Response rule rewriting.
+	if p.cfg.Transform != nil {
+		if nr, mod := p.cfg.Transform(TransformResponse, host, inScope, resp.raw); mod {
+			resp.raw = nr
+			modified = true
+		}
+	}
+
+	p.record(req, resp, host, port, useTLS, rt, inScope, modified)
 
 	if err := writeAll(client, resp.raw); err != nil {
 		return false
@@ -163,13 +184,13 @@ func buildOutbound(req *request, target string) []byte {
 	return b.Bytes()
 }
 
-func (p *Proxy) record(req *request, resp *response, host, port string, useTLS bool, rt int64) {
+func (p *Proxy) record(req *request, resp *response, host, port string, useTLS bool, rt int64, inScope, modified bool) {
 	now := time.Now().UnixMilli()
 	ext := extFromPath(req.target)
 	id, err := p.cfg.Store.InsertRequest(store.NewRequest{
 		Source: "proxy", TLS: useTLS, Host: host, Port: atoiOr(port, 80),
 		Method: req.method, Path: pathOf(req.target), Ext: ext, HTTPVer: req.proto,
-		Raw: req.raw, CreatedMs: now,
+		Raw: req.raw, InScope: inScope, Modified: modified, CreatedMs: now,
 	})
 	if err != nil {
 		return

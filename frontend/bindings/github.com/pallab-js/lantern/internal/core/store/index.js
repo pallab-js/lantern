@@ -7,5 +7,7 @@ export {
     Exchange,
     ExchangeMeta,
     Preset,
+    Rule,
+    ScopeRule,
     Session
 } from "./models.js";

@@ -17,6 +17,8 @@ import (
 	"github.com/pallab-js/lantern/internal/core/intercept"
 	"github.com/pallab-js/lantern/internal/core/proxy"
 	"github.com/pallab-js/lantern/internal/core/replay"
+	"github.com/pallab-js/lantern/internal/core/rules"
+	"github.com/pallab-js/lantern/internal/core/scope"
 	"github.com/pallab-js/lantern/internal/core/store"
 )
 
@@ -59,6 +61,12 @@ type Core struct {
 	trafficCh   chan TrafficEvent
 	interceptCh chan InterceptEvent
 	flushDone   chan struct{}
+
+	engMu    sync.RWMutex
+	rulesEng *rules.Engine
+	scopeEng *scope.Engine
+	rulesOn  bool
+	scopeOn  bool
 }
 
 // New constructs a Core. It performs no I/O yet.
@@ -66,6 +74,8 @@ func New() *Core {
 	return &Core{
 		trafficCh:   make(chan TrafficEvent, 256),
 		interceptCh: make(chan InterceptEvent, 256),
+		rulesOn:     true,
+		scopeOn:     true,
 	}
 }
 
@@ -100,6 +110,9 @@ func (c *Core) StartProxy(cfg ProxyConfig) error {
 		st.Close()
 		return err
 	}
+
+	c.reloadRulesFrom(st)
+	c.reloadScopeFrom(st)
 
 	var pending []int64
 	var pmu sync.Mutex
@@ -138,6 +151,27 @@ func (c *Core) StartProxy(cfg ProxyConfig) error {
 				return proxy.ActionDrop, nil, true
 			}
 			return proxy.ActionForward, newRaw, true
+		},
+		Scope: func(host string) bool {
+			c.engMu.RLock()
+			e, on := c.scopeEng, c.scopeOn
+			c.engMu.RUnlock()
+			if !on || e == nil {
+				return true
+			}
+			return e.InScope(host)
+		},
+		Transform: func(stage int, host string, inScope bool, raw []byte) ([]byte, bool) {
+			c.engMu.RLock()
+			e, on := c.rulesEng, c.rulesOn
+			c.engMu.RUnlock()
+			if !on || e == nil || e.Empty() {
+				return raw, false
+			}
+			if stage == proxy.TransformRequest {
+				return e.ApplyRequest(raw, inScope)
+			}
+			return e.ApplyResponse(raw, inScope)
 		},
 	})
 	if err != nil {
@@ -419,6 +453,176 @@ func (c *Core) DeletePreset(id int64) error {
 		return os.ErrNotExist
 	}
 	return st.DeletePreset(id)
+}
+
+// reloadRulesFrom rebuilds the rule engine from the store.
+func (c *Core) reloadRulesFrom(st *store.Store) {
+	rs, err := st.ListRules()
+	if err != nil {
+		return
+	}
+	c.engMu.Lock()
+	c.rulesEng = rules.New(rs)
+	c.engMu.Unlock()
+}
+
+// reloadScopeFrom rebuilds the scope engine from the store.
+func (c *Core) reloadScopeFrom(st *store.Store) {
+	rs, err := st.ListScope()
+	if err != nil {
+		return
+	}
+	c.engMu.Lock()
+	c.scopeEng = scope.New(rs)
+	c.engMu.Unlock()
+}
+
+func (c *Core) reloadRules() {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st != nil {
+		c.reloadRulesFrom(st)
+	}
+}
+
+func (c *Core) reloadScope() {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st != nil {
+		c.reloadScopeFrom(st)
+	}
+}
+
+// ListRules returns all match & replace rules.
+func (c *Core) ListRules() ([]store.Rule, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, os.ErrNotExist
+	}
+	return st.ListRules()
+}
+
+// CreateRule inserts a rule and reloads the engine.
+func (c *Core) CreateRule(r store.Rule) (int64, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return 0, os.ErrNotExist
+	}
+	id, err := st.CreateRule(r)
+	if err == nil {
+		c.reloadRules()
+	}
+	return id, err
+}
+
+// UpdateRule updates a rule and reloads the engine.
+func (c *Core) UpdateRule(r store.Rule) error {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return os.ErrNotExist
+	}
+	if err := st.UpdateRule(r); err != nil {
+		return err
+	}
+	c.reloadRules()
+	return nil
+}
+
+// DeleteRule removes a rule and reloads the engine.
+func (c *Core) DeleteRule(id int64) error {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return os.ErrNotExist
+	}
+	if err := st.DeleteRule(id); err != nil {
+		return err
+	}
+	c.reloadRules()
+	return nil
+}
+
+// SetRulesEnabled toggles rule application.
+func (c *Core) SetRulesEnabled(on bool) {
+	c.engMu.Lock()
+	c.rulesOn = on
+	c.engMu.Unlock()
+}
+
+// ListScope returns all scope rules.
+func (c *Core) ListScope() ([]store.ScopeRule, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, os.ErrNotExist
+	}
+	return st.ListScope()
+}
+
+// CreateScope inserts a scope rule and reloads the engine.
+func (c *Core) CreateScope(kind, pattern string) (int64, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return 0, os.ErrNotExist
+	}
+	id, err := st.CreateScope(kind, pattern)
+	if err == nil {
+		c.reloadScope()
+	}
+	return id, err
+}
+
+// DeleteScope removes a scope rule and reloads the engine.
+func (c *Core) DeleteScope(id int64) error {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return os.ErrNotExist
+	}
+	if err := st.DeleteScope(id); err != nil {
+		return err
+	}
+	c.reloadScope()
+	return nil
+}
+
+// SetScopeEnabled toggles scope evaluation.
+func (c *Core) SetScopeEnabled(on bool) {
+	c.engMu.Lock()
+	c.scopeOn = on
+	c.engMu.Unlock()
+}
+
+// TestRules applies the current rule set to raw and reports the result. target
+// is "req" or "resp"; inScope controls scopeOnly rules.
+func (c *Core) TestRules(target string, raw []byte, inScope bool) (string, bool) {
+	c.engMu.RLock()
+	e, on := c.rulesEng, c.rulesOn
+	c.engMu.RUnlock()
+	if !on || e == nil {
+		return string(raw), false
+	}
+	var out []byte
+	var changed bool
+	if target == "resp" {
+		out, changed = e.ApplyResponse(raw, inScope)
+	} else {
+		out, changed = e.ApplyRequest(raw, inScope)
+	}
+	return string(out), changed
 }
 
 func defaultDataDir() string {

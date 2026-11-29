@@ -39,6 +39,19 @@ type InterceptMeta struct {
 // non-empty) replaces the bytes sent onward. Blocking here blocks the exchange.
 type InterceptFunc func(stage int, meta InterceptMeta, raw []byte) (action int, newRaw []byte, intercepted bool)
 
+// Transform stages.
+const (
+	TransformRequest  = 0
+	TransformResponse = 1
+)
+
+// ScopeFunc reports whether a host is in scope.
+type ScopeFunc func(host string) bool
+
+// TransformFunc rewrites raw bytes for a stage. It returns the (possibly new)
+// bytes and whether they changed. inScope is the scope decision for the host.
+type TransformFunc func(stage int, host string, inScope bool, raw []byte) (newRaw []byte, modified bool)
+
 // Config configures a Proxy.
 type Config struct {
 	ListenAddr  string        // default "127.0.0.1:8080"
@@ -49,6 +62,8 @@ type Config struct {
 	MaxBodySize int64         // cap on stored body bytes (0 = unlimited)
 	PassThrough []string      // host globs to bypass MITM (pinned apps)
 	Intercept   InterceptFunc // optional request/response interception hook
+	Scope       ScopeFunc     // optional scope decision (defaults to in-scope)
+	Transform   TransformFunc // optional request/response rule rewriting
 }
 
 // Proxy is the running proxy server.

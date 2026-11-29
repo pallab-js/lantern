@@ -102,3 +102,35 @@ func (a *App) ListCollections() ([]store.Collection, error) { return a.engine.Li
 
 // CreateCollection inserts a replay collection.
 func (a *App) CreateCollection(name string) (int64, error) { return a.engine.CreateCollection(name) }
+
+// ListRules returns all match & replace rules.
+func (a *App) ListRules() ([]store.Rule, error) { return a.engine.ListRules() }
+
+// CreateRule inserts a rule.
+func (a *App) CreateRule(r store.Rule) (int64, error) { return a.engine.CreateRule(r) }
+
+// UpdateRule updates a rule.
+func (a *App) UpdateRule(r store.Rule) error { return a.engine.UpdateRule(r) }
+
+// DeleteRule removes a rule.
+func (a *App) DeleteRule(id int64) error { return a.engine.DeleteRule(id) }
+
+// SetRulesEnabled toggles rule application.
+func (a *App) SetRulesEnabled(on bool) { a.engine.SetRulesEnabled(on) }
+
+// ListScope returns all scope rules.
+func (a *App) ListScope() ([]store.ScopeRule, error) { return a.engine.ListScope() }
+
+// CreateScope inserts a scope rule.
+func (a *App) CreateScope(kind, pattern string) (int64, error) { return a.engine.CreateScope(kind, pattern) }
+
+// DeleteScope removes a scope rule.
+func (a *App) DeleteScope(id int64) error { return a.engine.DeleteScope(id) }
+
+// SetScopeEnabled toggles scope evaluation.
+func (a *App) SetScopeEnabled(on bool) { a.engine.SetScopeEnabled(on) }
+
+// TestRules applies the current rules to raw and returns the result.
+func (a *App) TestRules(target string, raw []byte, inScope bool) (string, bool) {
+	return a.engine.TestRules(target, raw, inScope)
+}

@@ -117,13 +117,26 @@ func (s *Store) migrate() error {
 		}
 	}
 	sort.Strings(names) // numbered files sort lexically = numerically (zero-padded)
+	// Track applied migrations so non-idempotent statements (e.g. ALTER TABLE)
+	// run exactly once.
+	if _, err := s.db.Exec(`CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)`); err != nil {
+		return fmt.Errorf("migration ledger: %w", err)
+	}
 	for _, name := range names {
+		var one string
+		err := s.db.QueryRow(`SELECT value FROM meta WHERE key = ?`, "migration:"+name).Scan(&one)
+		if err == nil {
+			continue // already applied
+		}
 		body, err := migrationsFS.ReadFile("migrations/" + name)
 		if err != nil {
 			return fmt.Errorf("read migration %s: %w", name, err)
 		}
 		if _, err := dbExec(s.db, string(body)); err != nil {
 			return fmt.Errorf("apply migration %s: %w", name, err)
+		}
+		if _, err := s.db.Exec(`INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)`, "migration:"+name, "1"); err != nil {
+			return fmt.Errorf("record migration %s: %w", name, err)
 		}
 	}
 	return nil

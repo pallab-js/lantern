@@ -41,6 +41,7 @@ export function HistoryFeature() {
   useTrafficInvalidate();
   const [selected, setSelected] = useState<number | null>(null);
   const [query, setQuery] = useState("");
+  const [scopeOnly, setScopeOnly] = useState(false);
   const parentRef = useRef<HTMLDivElement | null>(null);
 
   const proxy = useQuery({ queryKey: ["proxyStatus"], queryFn: proxyStatus });
@@ -64,10 +65,10 @@ export function HistoryFeature() {
 
   const presets = useQuery({ queryKey: ["presets"], queryFn: listPresets });
 
-  const rows = useMemo<ExchangeMeta[]>(
-    () => q.data?.pages.flat() ?? [],
-    [q.data],
-  );
+  const rows = useMemo<ExchangeMeta[]>(() => {
+    const all = q.data?.pages.flat() ?? [];
+    return scopeOnly ? all.filter((r) => r.inScope) : all;
+  }, [q.data, scopeOnly]);
 
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -111,6 +112,14 @@ export function HistoryFeature() {
           <span className="text-muted-foreground">
             {proxy.data?.running ? proxy.data.addr : "proxy down"}
           </span>
+          <label className="ml-2 flex items-center gap-1 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={scopeOnly}
+              onChange={(e) => setScopeOnly(e.target.checked)}
+            />
+            in scope only
+          </label>
           <span className="ml-auto text-xs text-muted-foreground">
             {rows.length} rows
           </span>
