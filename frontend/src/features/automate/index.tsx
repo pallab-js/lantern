@@ -85,6 +85,10 @@ export function AutomateFeature() {
     setRunning(true);
     void automateStart(cfg()).then((id) => {
       setTaskID(id);
+      if (id < 0) {
+        setRunning(false);
+        return;
+      }
       void qc.invalidateQueries({ queryKey: ["automateSessions"] });
     });
   };

@@ -107,7 +107,7 @@ export default function App() {
             }
           />
           {proxy.data?.running ? "proxy up" : "proxy down"}
-          <span className="text-border">|</span>
+          <span aria-hidden="true" className="text-border">|</span>
           {proxy.data?.addr || "127.0.0.1:8080"}
         </span>
         <span className="pointer-events-auto">

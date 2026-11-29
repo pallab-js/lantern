@@ -207,7 +207,8 @@ export function HistoryFeature() {
             <span className="font-mono">{historyHost}</span>
             <button
               onClick={() => setHistoryHost("")}
-              className="ml-auto rounded border border-border px-2 py-0.5 hover:bg-accent"
+              aria-label="Clear host filter"
+              className="ml-auto rounded border border-border px-2 py-1 hover:bg-accent"
             >
               clear
             </button>
