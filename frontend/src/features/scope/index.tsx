@@ -58,7 +58,7 @@ export function ScopeFeature() {
           placeholder="*.example.com"
           className="flex-1 rounded border border-border bg-background px-2 py-1 font-mono"
         />
-        <button
+        <button type="button"
           onClick={add}
           className="rounded-md bg-primary px-3 py-1 text-primary-foreground"
         >
@@ -88,8 +88,9 @@ export function ScopeFeature() {
                 {r.kind}
               </span>
               <span className="font-mono">{r.pattern}</span>
-              <button
+              <button type="button"
                 onClick={() => void deleteScope(r.id).then(reload)}
+                aria-label={`Delete scope rule ${r.pattern}`}
                 className="ml-auto rounded border border-border px-1 text-destructive"
               >
                 ×

@@ -78,7 +78,7 @@ export function InterceptFeature() {
             <input type="checkbox" checked={respOn} onChange={(e) => toggleResp(e.target.checked)} />
             Responses
           </label>
-          <button
+          <button type="button"
             onClick={() => {
               void interceptForwardAll();
             }}
@@ -94,7 +94,7 @@ export function InterceptFeature() {
             </div>
           ) : (
             items.map((it) => (
-              <button
+              <button type="button"
                 key={it.id}
                 onClick={() => setSelected(it.id)}
                 className={
@@ -127,13 +127,13 @@ export function InterceptFeature() {
         ) : (
           <>
             <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-2">
-              <button
+              <button type="button"
                 onClick={() => forward(selected)}
                 className="rounded-md bg-success/20 px-3 py-1 text-xs text-success"
               >
                 Forward
               </button>
-              <button
+              <button type="button"
                 onClick={() => drop(selected)}
                 className="rounded-md bg-destructive/20 px-3 py-1 text-xs text-destructive"
               >

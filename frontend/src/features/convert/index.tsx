@@ -127,7 +127,7 @@ export function ConvertFeature() {
         <div className="border-b border-border px-3 py-2 text-sm font-medium">Nodes</div>
         <div className="grid grid-cols-2 gap-1 p-2">
           {PALETTE.map(([t, l]) => (
-            <button
+            <button type="button"
               key={t}
               onClick={() => addNode(t, l)}
               className="rounded border border-border px-2 py-1 text-left text-xs hover:bg-accent"
@@ -147,7 +147,7 @@ export function ConvertFeature() {
             <input type="checkbox" checked={passive} onChange={(e) => setPassive(e.target.checked)} />
             passive (tag traffic)
           </label>
-          <button
+          <button type="button"
             onClick={save}
             className="w-full rounded-md bg-primary px-2 py-1 text-primary-foreground"
           >
@@ -157,12 +157,13 @@ export function ConvertFeature() {
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
           {(workflows.data ?? []).map((w) => (
             <div key={w.id} className="flex items-center gap-1 border-b border-border px-2 py-1 text-xs">
-              <button onClick={() => load(w.id)} className="truncate text-left hover:underline">
+              <button type="button" onClick={() => load(w.id)} className="truncate text-left hover:underline">
                 {w.name}
                 {w.passive ? " · passive" : ""}
               </button>
-              <button
+              <button type="button"
                 onClick={() => void deleteWorkflow(w.id).then(() => qc.invalidateQueries({ queryKey: ["workflows"] }))}
+                aria-label={`Delete workflow ${w.name}`}
                 className="ml-auto text-destructive"
               >
                 ×
@@ -180,7 +181,7 @@ export function ConvertFeature() {
             placeholder="input"
             className="w-48 rounded border border-border bg-background px-2 py-0.5 font-mono"
           />
-          <button
+          <button type="button"
             onClick={run}
             className="rounded-md bg-primary px-3 py-0.5 text-primary-foreground"
           >

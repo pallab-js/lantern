@@ -60,6 +60,23 @@ export function HistoryFeature() {
   const historyHost = useUIStore((s) => s.historyHost);
   const setHistoryHost = useUIStore((s) => s.setHistoryHost);
   const parentRef = useRef<HTMLDivElement | null>(null);
+  const exportRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!exportOpen) return;
+    const onPointer = (e: MouseEvent) => {
+      if (!exportRef.current?.contains(e.target as Node)) setExportOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExportOpen(false);
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [exportOpen]);
 
   const proxy = useQuery({ queryKey: ["proxyStatus"], queryFn: proxyStatus });
 
@@ -122,7 +139,7 @@ export function HistoryFeature() {
     <div className="flex h-full">
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-2 text-sm">
-          <button
+          <button type="button"
             onClick={toggleProxy}
             className={
               "rounded-md px-3 py-1 text-xs font-medium " +
@@ -151,20 +168,21 @@ export function HistoryFeature() {
 
         <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-2">
           <input
+            aria-label="Filter traffic"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={'HTTPQL: req.host = "x" AND resp.code = 200'}
             className="min-w-0 flex-1 rounded-md border border-input bg-background px-2 py-1 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
           />
           {query && (
-            <button
+            <button type="button"
               onClick={() => setQuery("")}
               className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
             >
               clear
             </button>
           )}
-          <button
+          <button type="button"
             onClick={() => {
               if (!query.trim()) return;
               void savePreset(`preset-${Date.now()}`, "", query).then(() =>
@@ -175,17 +193,25 @@ export function HistoryFeature() {
           >
             Save preset
           </button>
-          <div className="relative">
+          <div className="relative" ref={exportRef}>
             <button
+              type="button"
               onClick={() => setExportOpen((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={exportOpen}
               className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
             >
               Export ▾
             </button>
             {exportOpen && (
-              <div className="absolute right-0 z-10 mt-1 w-32 rounded-md border border-border bg-popover p-1 text-xs shadow">
+              <div
+                role="menu"
+                className="absolute right-0 z-10 mt-1 w-32 rounded-md border border-border bg-card p-1 text-xs shadow"
+              >
                 {["curl", "har", "raw", "markdown"].map((k) => (
                   <button
+                    type="button"
+                    role="menuitem"
                     key={k}
                     onClick={() => {
                       setExportOpen(false);
@@ -205,7 +231,7 @@ export function HistoryFeature() {
           <div className="flex items-center gap-2 border-b border-border bg-accent/40 px-3 py-1 text-xs">
             <span className="text-muted-foreground">Host filter:</span>
             <span className="font-mono">{historyHost}</span>
-            <button
+            <button type="button"
               onClick={() => setHistoryHost("")}
               aria-label="Clear host filter"
               className="ml-auto rounded border border-border px-2 py-1 hover:bg-accent"
@@ -224,7 +250,7 @@ export function HistoryFeature() {
         {presets.data && presets.data.length > 0 && (
           <div className="flex gap-1 overflow-x-auto border-b border-border bg-card px-3 py-1">
             {presets.data.map((p: Preset) => (
-              <button
+              <button type="button"
                 key={p.id}
                 onClick={() => setQuery(p.expr)}
                 title={p.expr}
@@ -255,12 +281,16 @@ export function HistoryFeature() {
             </div>
           ) : (
             <div
-              style={{ height: virtualizer.getTotalSize(), position: "relative" }}
+              style={{
+                height: virtualizer.getTotalSize() + (q.hasNextPage ? 32 : 0),
+                position: "relative",
+              }}
             >
               {items.map((vi) => {
                 const r = rows[vi.index];
                 return (
                   <button
+                    type="button"
                     key={r.id}
                     onClick={() => setSelected(r.id)}
                     style={{
@@ -290,15 +320,23 @@ export function HistoryFeature() {
                   </button>
                 );
               })}
+              {q.hasNextPage && items.length > 0 && items[items.length - 1].index >= lastIndex - 5 && (
+                <button
+                  type="button"
+                  onClick={() => q.fetchNextPage()}
+                  style={{
+                    position: "absolute",
+                    top: virtualizer.getTotalSize(),
+                    left: 0,
+                    width: "100%",
+                    height: 32,
+                  }}
+                  className="text-center text-xs text-muted-foreground hover:bg-accent"
+                >
+                  {q.isFetchingNextPage ? "Loading…" : "Load more"}
+                </button>
+              )}
             </div>
-          )}
-          {q.hasNextPage && items.length > 0 && items[items.length - 1].index >= lastIndex - 5 && (
-            <button
-              onClick={() => q.fetchNextPage()}
-              className="w-full py-2 text-center text-xs text-muted-foreground hover:bg-accent"
-            >
-              {q.isFetchingNextPage ? "Loading…" : "Load more"}
-            </button>
           )}
         </div>
       </div>
@@ -349,7 +387,7 @@ export function HistoryFeature() {
                     <span className="truncate">
                       {new TextDecoder().decode(Uint8Array.from(m.data))}
                     </span>
-                    <button
+                    <button type="button"
                       onClick={() => {
                         if (selected != null) {
                           void replayWSFrame(selected, m.id);

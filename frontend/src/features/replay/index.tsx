@@ -82,7 +82,7 @@ export function ReplayFeature() {
       <div className="flex w-64 shrink-0 flex-col border-r border-border bg-card">
         <div className="flex items-center gap-2 border-b border-border px-3 py-2">
           <span className="text-xs font-medium">Sessions</span>
-          <button
+          <button type="button"
             onClick={() => setActive(null)}
             className="ml-auto rounded border border-border px-2 py-0.5 text-xs hover:bg-accent"
           >
@@ -91,7 +91,7 @@ export function ReplayFeature() {
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
           {(sessions.data ?? []).map((s) => (
-            <button
+            <button type="button"
               key={s.id}
               onClick={() => setActive(s.id)}
               className={
@@ -113,7 +113,7 @@ export function ReplayFeature() {
               History
             </div>
             {history.map((id) => (
-              <button
+              <button type="button"
                 key={id}
                 onClick={() => openExchange(id)}
                 className="block w-full px-3 py-1 text-left font-mono text-[11px] hover:bg-accent"
@@ -152,13 +152,13 @@ export function ReplayFeature() {
             Auto CL
           </label>
           <div className="ml-auto flex gap-2">
-            <button
+            <button type="button"
               onClick={save}
               className="rounded border border-border px-2 py-0.5 hover:bg-accent"
             >
               Save
             </button>
-            <button
+            <button type="button"
               onClick={send}
               className="rounded-md bg-primary px-3 py-0.5 text-primary-foreground"
             >
@@ -168,13 +168,13 @@ export function ReplayFeature() {
         </div>
 
         <div className="flex items-center gap-1 border-b border-border bg-card px-3 py-1 text-xs">
-          <button
+          <button type="button"
             onClick={() => setTab("req")}
             className={"rounded px-2 py-0.5 " + (tab === "req" ? "bg-accent" : "")}
           >
             Request
           </button>
-          <button
+          <button type="button"
             onClick={() => setTab("resp")}
             className={"rounded px-2 py-0.5 " + (tab === "resp" ? "bg-accent" : "")}
           >

@@ -146,7 +146,7 @@ export function RulesFeature() {
               in-scope only
             </label>
           </div>
-          <button
+          <button type="button"
             onClick={add}
             className="w-full rounded-md bg-primary px-2 py-1 text-primary-foreground"
           >
@@ -164,14 +164,26 @@ export function RulesFeature() {
                   <input type="checkbox" checked={r.enabled} onChange={() => toggle(r)} />
                   <span className="truncate font-medium">{r.name}</span>
                   <span className="ml-auto flex gap-1">
-                    <button onClick={() => move(i, -1)} className="rounded border border-border px-1">
+                    <button
+                      type="button"
+                      onClick={() => move(i, -1)}
+                      aria-label={`Move rule ${r.name} up`}
+                      className="rounded border border-border px-1"
+                    >
                       ↑
                     </button>
-                    <button onClick={() => move(i, 1)} className="rounded border border-border px-1">
+                    <button
+                      type="button"
+                      onClick={() => move(i, 1)}
+                      aria-label={`Move rule ${r.name} down`}
+                      className="rounded border border-border px-1"
+                    >
                       ↓
                     </button>
                     <button
+                      type="button"
                       onClick={() => remove(r.id)}
+                      aria-label={`Delete rule ${r.name}`}
                       className="rounded border border-border px-1 text-destructive"
                     >
                       ×
@@ -204,7 +216,7 @@ export function RulesFeature() {
             <input type="checkbox" checked={inScope} onChange={(e) => setInScope(e.target.checked)} />
             in scope
           </label>
-          <button
+          <button type="button"
             onClick={runTest}
             className="ml-auto rounded-md bg-primary px-3 py-0.5 text-primary-foreground"
           >

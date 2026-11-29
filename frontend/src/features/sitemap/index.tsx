@@ -51,7 +51,7 @@ export function SitemapFeature() {
         <div className="p-2">
           {groups.map((g) => (
             <div key={g.host} className="mb-1">
-              <button
+              <button type="button"
                 onClick={() => openHost(g.host)}
                 className="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm hover:bg-accent"
               >
@@ -60,7 +60,7 @@ export function SitemapFeature() {
               </button>
               <div className="ml-4 border-l border-border pl-2">
                 {g.paths.map((p) => (
-                  <button
+                  <button type="button"
                     key={p.host + p.path}
                     onClick={() => openHost(g.host)}
                     className="flex w-full items-center gap-2 rounded px-2 py-0.5 text-left text-xs hover:bg-accent"

@@ -8,6 +8,7 @@ export type SectionId =
   | "sitemap"
   | "findings"
   | "rules"
+  | "scope"
   | "convert"
   | "settings";
 

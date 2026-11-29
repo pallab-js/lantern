@@ -102,7 +102,7 @@ export function FindingsFeature() {
             placeholder="reporter"
             className="w-full rounded border border-border bg-background px-2 py-1"
           />
-          <button
+          <button type="button"
             onClick={add}
             className="w-full rounded-md bg-primary px-2 py-1 text-primary-foreground"
           >
@@ -122,7 +122,7 @@ export function FindingsFeature() {
           items.map((f) => (
             <div key={f.id} className="border-b border-border px-3 py-2 text-xs">
               <div className="flex items-center gap-2">
-                <button
+                <button type="button"
                   onClick={() => cycleSeverity(f)}
                   className={"rounded px-1 text-[10px] uppercase " + sevColor(f.severity)}
                   title="click to change severity"
@@ -133,8 +133,9 @@ export function FindingsFeature() {
                 {f.requestId > 0 && (
                   <span className="text-muted-foreground">#{f.requestId}</span>
                 )}
-                <button
+                <button type="button"
                   onClick={() => remove(f.id)}
+                  aria-label={`Delete finding ${f.title}`}
                   className="ml-auto rounded border border-border px-1 text-destructive"
                 >
                   ×

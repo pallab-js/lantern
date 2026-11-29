@@ -203,14 +203,14 @@ export function AutomateFeature() {
             className="w-full rounded border border-border bg-background px-2 py-1 font-mono"
           />
           <div className="flex gap-1 pt-1">
-            <button
+            <button type="button"
               onClick={start}
               disabled={running}
               className="flex-1 rounded-md bg-primary px-2 py-1 text-primary-foreground disabled:opacity-50"
             >
               Start
             </button>
-            <button
+            <button type="button"
               onClick={save}
               className="rounded border border-border px-2 py-1 hover:bg-accent"
             >
@@ -219,19 +219,19 @@ export function AutomateFeature() {
           </div>
           {taskID != null && (
             <div className="flex gap-1">
-              <button
+              <button type="button"
                 onClick={() => void automatePause(taskID)}
                 className="flex-1 rounded border border-border px-2 py-1 hover:bg-accent"
               >
                 Pause
               </button>
-              <button
+              <button type="button"
                 onClick={() => void automateResume(taskID)}
                 className="flex-1 rounded border border-border px-2 py-1 hover:bg-accent"
               >
                 Resume
               </button>
-              <button
+              <button type="button"
                 onClick={() => {
                   void automateCancel(taskID);
                   setRunning(false);
