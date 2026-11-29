@@ -206,3 +206,7 @@ forward → store(requests/responses) → emit "traffic" event → UI history ta
   tags.
 - Integration tests use local `httptest`/TLS servers through the real proxy (no
   Docker required).
+- `internal/core/integration_test.go` is the automated dogfood pass: it starts
+  the real proxy, browses a local origin through it, searches via HTTPQL,
+  replays a request, then creates a finding and exports a Markdown report.
+- `wails3 build` (with `PACKAGE_MANAGER=pnpm`) produces `bin/lantern`.
