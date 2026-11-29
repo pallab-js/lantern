@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useUIStore, type SectionId } from "./lib/store";
 import { installHotkeyListener } from "./lib/hotkeys";
-import { ping, proxyStatus, version } from "./lib/api";
+import { getSettings, ping, proxyStatus, version } from "./lib/api";
+import { normalizeSettings } from "./lib/settings";
 import { HistoryFeature } from "./features/history";
 import { InterceptFeature } from "./features/intercept";
 import { ReplayFeature } from "./features/replay";
@@ -49,11 +50,25 @@ const FEATURES: Record<SectionId, () => JSX.Element> = {
 export default function App() {
   const activeSection = useUIStore((s) => s.activeSection);
   const setActiveSection = useUIStore((s) => s.setActiveSection);
+  const setTheme = useUIStore((s) => s.setTheme);
+  const theme = useUIStore((s) => s.theme);
   const ver = useQuery({ queryKey: ["version"], queryFn: version });
   const proxy = useQuery({ queryKey: ["proxyStatus"], queryFn: proxyStatus });
+  const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const pong = useQuery({ queryKey: ["ping"], queryFn: ping, enabled: false });
+  const appliedTheme = useRef<string | null>(null);
 
   useEffect(() => installHotkeyListener(), []);
+  useEffect(() => {
+    if (!settings.data) return;
+    const savedTheme = normalizeSettings(settings.data).theme;
+    if (appliedTheme.current === savedTheme) return;
+    appliedTheme.current = savedTheme;
+    setTheme(savedTheme);
+  }, [settings.data, setTheme]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   const Active = FEATURES[activeSection] ?? HistoryFeature;
 
@@ -112,7 +127,7 @@ export default function App() {
           />
           {proxy.data?.running ? "proxy up" : "proxy down"}
           <span aria-hidden="true" className="text-border">|</span>
-          {proxy.data?.addr || "127.0.0.1:8080"}
+          {proxy.data?.addr || settings.data?.listenAddr || "127.0.0.1:8080"}
         </span>
         <span className="pointer-events-auto">
           core {ver.data ?? "…"}

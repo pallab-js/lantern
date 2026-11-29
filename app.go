@@ -5,6 +5,7 @@ import (
 	"github.com/pallab-js/lantern/internal/core/automate"
 	"github.com/pallab-js/lantern/internal/core/intercept"
 	"github.com/pallab-js/lantern/internal/core/replay"
+	"github.com/pallab-js/lantern/internal/core/settings"
 	"github.com/pallab-js/lantern/internal/core/store"
 	"github.com/pallab-js/lantern/internal/core/workflow"
 )
@@ -29,6 +30,30 @@ func (a *App) Ping() string { return a.engine.Ping() }
 
 // Version returns the core version string.
 func (a *App) Version() string { return core.Version }
+
+// GetSettings returns the persisted preferences.
+func (a *App) GetSettings() (settings.Settings, error) { return a.engine.Settings() }
+
+// SaveSettings persists preferences and applies listener changes live.
+func (a *App) SaveSettings(s settings.Settings) error { return a.engine.SaveSettings(s) }
+
+// ProxyConfig returns the saved listener configuration.
+func (a *App) ProxyConfig() (core.ProxyConfig, error) { return a.engine.ProxyConfig() }
+
+// DataDir returns the directory holding settings, CA and project files.
+func (a *App) DataDir() string { return a.engine.DataDir() }
+
+// CACertPEM returns the local root CA certificate for export.
+func (a *App) CACertPEM() (string, error) { return a.engine.CACertPEM() }
+
+// StorageInfo reports the project database path, size and request count.
+func (a *App) StorageInfo() (store.StorageInfo, error) { return a.engine.StorageInfo() }
+
+// PruneHistory applies the saved retention rules to the project database.
+func (a *App) PruneHistory() (int64, error) { return a.engine.PruneHistory() }
+
+// Vacuum compacts the project database.
+func (a *App) Vacuum() error { return a.engine.Vacuum() }
 
 // StartProxy starts the proxy listener with the given configuration.
 func (a *App) StartProxy(cfg core.ProxyConfig) error { return a.engine.StartProxy(cfg) }

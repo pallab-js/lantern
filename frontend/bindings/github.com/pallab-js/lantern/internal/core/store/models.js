@@ -798,6 +798,51 @@ export class SitemapNode {
 }
 
 /**
+ * StorageInfo describes the on-disk project database for the Settings view.
+ */
+export class StorageInfo {
+    /**
+     * Creates a new StorageInfo instance.
+     * @param {Partial<StorageInfo>} [$$source = {}] - The source object to create the StorageInfo.
+     */
+    constructor($$source = {}) {
+        if (!("path" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["path"] = "";
+        }
+        if (!("sizeBytes" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["sizeBytes"] = 0;
+        }
+        if (!("requests" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["requests"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StorageInfo instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StorageInfo}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new StorageInfo(/** @type {Partial<StorageInfo>} */($$parsedSource));
+    }
+}
+
+/**
  * WSMessage is one captured WebSocket frame.
  */
 export class WSMessage {

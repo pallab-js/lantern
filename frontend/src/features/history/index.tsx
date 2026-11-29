@@ -12,22 +12,15 @@ import {
   exportTraffic,
   listWSMessages,
   replayWSFrame,
+  getSettings,
   type ExchangeMeta,
-  type ProxyConfig,
   type Preset,
 } from "../../lib/api";
+import { defaultSettings, toProxyConfig } from "../../lib/settings";
 import { useTrafficInvalidate } from "../../lib/useTrafficInvalidate";
 import { useUIStore } from "../../lib/store";
 
 const PAGE = 200;
-
-const DEFAULT_PROXY_CONFIG: ProxyConfig = {
-  ListenAddr: "127.0.0.1:8080",
-  Upstream: "",
-  MaxBodySize: 0,
-  PassThrough: [],
-  ProjectPath: "",
-};
 
 function statusColor(code: number): string {
   if (code >= 500) return "text-destructive";
@@ -79,15 +72,17 @@ export function HistoryFeature() {
   }, [exportOpen]);
 
   const proxy = useQuery({ queryKey: ["proxyStatus"], queryFn: proxyStatus });
+  const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
 
-  // Auto-start the proxy once on mount.
+  // Auto-start the proxy once, using the persisted listener configuration.
   useEffect(() => {
-    if (!proxy.isFetched) return;
+    if (!proxy.isFetched || !settings.isFetched) return;
+    if (!settings.data?.autoStartProxy) return;
     if (!proxy.data?.running) {
-      void startProxy(DEFAULT_PROXY_CONFIG).then(() => proxy.refetch());
+      void startProxy(toProxyConfig(settings.data)).then(() => proxy.refetch());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [proxy.isFetched]);
+  }, [proxy.isFetched, settings.isFetched]);
 
   const q = useInfiniteQuery({
     queryKey: ["history", query],
@@ -128,7 +123,7 @@ export function HistoryFeature() {
     if (proxy.data?.running) {
       void stopProxy().then(() => proxy.refetch());
     } else {
-      void startProxy(DEFAULT_PROXY_CONFIG).then(() => proxy.refetch());
+      void startProxy(toProxyConfig(settings.data ?? defaultSettings())).then(() => proxy.refetch());
     }
   };
 

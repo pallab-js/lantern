@@ -12,11 +12,15 @@ export type SectionId =
   | "convert"
   | "settings";
 
+export type Theme = "dark" | "light";
+
 interface UIState {
   activeSection: SectionId;
   setActiveSection: (section: SectionId) => void;
   historyHost: string;
   setHistoryHost: (host: string) => void;
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
 }
 
 export const useUIStore = create<UIState>((set) => ({
@@ -24,4 +28,6 @@ export const useUIStore = create<UIState>((set) => ({
   setActiveSection: (activeSection) => set({ activeSection }),
   historyHost: "",
   setHistoryHost: (historyHost) => set({ historyHost }),
+  theme: "dark",
+  setTheme: (theme) => set({ theme }),
 }));

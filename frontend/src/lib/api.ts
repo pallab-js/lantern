@@ -34,12 +34,19 @@ import type {
   View as InterceptView,
   InterceptEvent,
 } from "../../bindings/github.com/pallab-js/lantern/internal/core/intercept/models";
+import type { StorageInfo } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
+import {
+  defaultSettings,
+  normalizeSettings,
+  toProxyConfig,
+  type Settings,
+} from "./settings";
 
 export { App };
 export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta, Preset, InterceptView, InterceptEvent };
 export type { Session, Collection, ReplayResult, Rule, ScopeRule, Finding, SitemapNode };
 export type { AutomateConfig, AutomateResult, AutomateSession, WSMessage };
-export type { WorkflowResult, Workflow };
+export type { WorkflowResult, Workflow, Settings, StorageInfo };
 export interface AutomateProgress {
   taskId: number;
   done: number;
@@ -336,4 +343,46 @@ export async function updateWorkflow(w: Workflow): Promise<void> {
 export async function deleteWorkflow(id: number): Promise<void> {
   if (!isDesktop) return;
   return App.DeleteWorkflow(id);
+}
+
+export async function getSettings(): Promise<Settings> {
+  if (!isDesktop) return defaultSettings();
+  return normalizeSettings(await App.GetSettings());
+}
+
+export async function saveSettings(s: Settings): Promise<void> {
+  if (!isDesktop) return;
+  return App.SaveSettings(s);
+}
+
+export async function loadProxyConfig(): Promise<ProxyConfig> {
+  if (!isDesktop) return toProxyConfig(defaultSettings());
+  return App.ProxyConfig();
+}
+
+export async function dataDir(): Promise<string> {
+  if (!isDesktop) return "";
+  return App.DataDir();
+}
+
+export async function caCertPEM(): Promise<string> {
+  if (!isDesktop) {
+    return "-----BEGIN CERTIFICATE-----\nMOCK LANTERN CA\n-----END CERTIFICATE-----\n";
+  }
+  return App.CACertPEM();
+}
+
+export async function storageInfo(): Promise<StorageInfo> {
+  if (!isDesktop) return { path: "", sizeBytes: 0, requests: 0 };
+  return App.StorageInfo();
+}
+
+export async function pruneHistory(): Promise<number> {
+  if (!isDesktop) return 0;
+  return App.PruneHistory();
+}
+
+export async function vacuum(): Promise<void> {
+  if (!isDesktop) return;
+  return App.Vacuum();
 }

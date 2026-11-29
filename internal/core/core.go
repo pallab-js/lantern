@@ -25,6 +25,7 @@ import (
 	"github.com/pallab-js/lantern/internal/core/replay"
 	"github.com/pallab-js/lantern/internal/core/rules"
 	"github.com/pallab-js/lantern/internal/core/scope"
+	"github.com/pallab-js/lantern/internal/core/settings"
 	"github.com/pallab-js/lantern/internal/core/store"
 	"github.com/pallab-js/lantern/internal/core/workflow"
 	"github.com/pallab-js/lantern/internal/core/ws"
@@ -62,6 +63,8 @@ type InterceptEvent struct {
 // Core is the top-level engine handle.
 type Core struct {
 	mu          sync.Mutex
+	dataDir     string
+	settings    *settings.Store
 	store       *store.Store
 	ca          *ca.CA
 	proxy       *proxy.Proxy
@@ -86,13 +89,19 @@ type Core struct {
 }
 
 type passiveWorkflow struct {
-	name string
+	name  string
 	graph workflow.Graph
 }
 
 // New constructs a Core. It performs no I/O yet.
-func New() *Core {
+func New() *Core { return NewWithDataDir(defaultDataDir()) }
+
+// NewWithDataDir constructs a Core rooted at dir. Tests use it to isolate the
+// settings file, CA and project database in a temp directory.
+func NewWithDataDir(dir string) *Core {
 	return &Core{
+		dataDir:     dir,
+		settings:    settings.New(filepath.Join(dir, "settings.json")),
 		trafficCh:   make(chan TrafficEvent, 256),
 		interceptCh: make(chan InterceptEvent, 256),
 		automateCh:  make(chan automate.Progress, 256),
@@ -125,18 +134,19 @@ func (c *Core) StartProxy(cfg ProxyConfig) error {
 	}
 	projectPath := cfg.ProjectPath
 	if projectPath == "" {
-		projectPath = defaultProjectPath()
+		projectPath = c.projectPath()
 	}
 	st, err := store.Open(projectPath)
 	if err != nil {
 		return err
 	}
-	caDir := filepath.Join(defaultDataDir(), "ca")
+	caDir := filepath.Join(c.dataDir, "ca")
 	authority, err := ca.LoadOrCreate(caDir)
 	if err != nil {
 		st.Close()
 		return err
 	}
+	c.applyRetention(st)
 
 	c.reloadRulesFrom(st)
 	c.reloadScopeFrom(st)
@@ -1063,6 +1073,6 @@ func defaultDataDir() string {
 	return filepath.Join(os.TempDir(), "lantern")
 }
 
-func defaultProjectPath() string {
-	return filepath.Join(defaultDataDir(), "project.lantern")
+func (c *Core) projectPath() string {
+	return filepath.Join(c.dataDir, "project.lantern")
 }

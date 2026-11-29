@@ -205,16 +205,18 @@ func buildOutbound(req *request, target string) []byte {
 func (p *Proxy) record(req *request, resp *response, host, port string, useTLS bool, rt int64, inScope, modified bool) int64 {
 	now := time.Now().UnixMilli()
 	ext := extFromPath(req.target)
+	reqRaw := capStoredRaw(req.raw, p.cfg.MaxBodySize)
+	respRaw := capStoredRaw(resp.raw, p.cfg.MaxBodySize)
 	id, err := p.cfg.Store.InsertRequest(store.NewRequest{
 		Source: "proxy", TLS: useTLS, Host: host, Port: atoiOr(port, 80),
 		Method: req.method, Path: pathOf(req.target), Ext: ext, HTTPVer: req.proto,
-		Raw: req.raw, InScope: inScope, Modified: modified, CreatedMs: now,
+		Raw: reqRaw, InScope: inScope, Modified: modified, CreatedMs: now,
 	})
 	if err != nil {
 		return 0
 	}
 	if err := p.cfg.Store.InsertResponse(store.NewResponse{
-		RequestID: id, Code: resp.code, Raw: resp.raw, RoundtripMs: int(rt), CreatedMs: time.Now().UnixMilli(),
+		RequestID: id, Code: resp.code, Raw: respRaw, RoundtripMs: int(rt), CreatedMs: time.Now().UnixMilli(),
 	}); err != nil {
 		return id
 	}
@@ -222,7 +224,7 @@ func (p *Proxy) record(req *request, resp *response, host, port string, useTLS b
 		p.cfg.OnExchange(store.ExchangeMeta{
 			ID: id, Source: "proxy", TLS: useTLS, Host: host, Port: atoiOr(port, 80),
 			Method: req.method, Path: pathOf(req.target), Ext: ext, HTTPVer: req.proto,
-			RawLen: len(req.raw), CreatedMs: now, Code: resp.code, RespLen: len(resp.raw),
+			RawLen: len(reqRaw), CreatedMs: now, Code: resp.code, RespLen: len(respRaw),
 			RoundtripMs: int(rt),
 		})
 	}

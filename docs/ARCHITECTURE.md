@@ -180,6 +180,29 @@ forward → store(requests/responses) → emit "traffic" event → UI history ta
   (`@xyflow/react`): node palette, draggable/connectable graph, per-node config,
   run + output, save/load, and a passive toggle.
 
+### Settings implementation notes
+
+- **settings**: preferences live in `<UserConfigDir>/lantern/settings.json`
+  (dir `0700`, file `0600`, atomic temp-file rename). Defaults keep the proxy on
+  `127.0.0.1:8080`, auto-start enabled, dark theme and **retention disabled** so
+  captured traffic is never deleted implicitly. The package is Wails-free.
+- **store**: `PruneHistory` deletes exchanges older than a configured age and/or
+  beyond a row cap in batches (never loading all ids), removes stale FTS rows and
+  lets dependent rows cascade. `StorageInfo` reports path/size/count and
+  `Vacuum` reclaims disk space.
+- **proxy**: the stored-body cap now truncates only the copy written to SQLite
+  and rewrites `Content-Length` in that copy; bytes forwarded to the
+  client/origin remain byte-exact.
+- **core/app**: `GetSettings`/`SaveSettings`, `ProxyConfig`, `DataDir`,
+  `CACertPEM`, `StorageInfo`, `PruneHistory` and `Vacuum` bindings. Saving a
+  listener-related change restarts a running proxy; `pruneOnStart` applies
+  retention when a project opens. CA export works even while the proxy is down.
+- **frontend**: History now starts from the persisted `ProxyConfig` and respects
+  `autoStartProxy`. The Settings view covers proxy, CA export, retention, theme
+  and about/reset; pure helpers in `lib/settings.ts` are unit-tested. Themes are
+  a `:root[data-theme="light"]` token swap applied to `<html>`; no CSS files
+  beyond token definitions.
+
 ## Package map
 
 | Package | Responsibility | Phase |
@@ -197,6 +220,7 @@ forward → store(requests/responses) → emit "traffic" event → UI history ta
 | `export` | cURL, HAR, raw, Markdown | 6 |
 | `automate` | Fuzzer, payloads, worker pool | 7 |
 | `workflow` | Convert/scripted nodes (goja) | 9 (v2) |
+| `settings` | JSON preferences, defaults, validation | Settings |
 
 ## Build & test
 
