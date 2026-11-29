@@ -6,8 +6,10 @@ export {
     Collection,
     Exchange,
     ExchangeMeta,
+    Finding,
     Preset,
     Rule,
     ScopeRule,
-    Session
+    Session,
+    SitemapNode
 } from "./models.js";

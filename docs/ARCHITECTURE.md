@@ -113,6 +113,24 @@ forward → store(requests/responses) → emit "traffic" event → UI history ta
   (add/toggle/reorder/delete + live tester), Scope view (allow/deny list), and an
   "in scope only" filter in History.
 
+### Phase 6 implementation notes (Sitemap, Findings, Export, MVP build)
+
+- **store**: `findings` CRUD (`findings.go`) and `Sitemap()` aggregating
+  requests by `host, path` with `COUNT(*)` and `GROUP_CONCAT(DISTINCT method)`.
+- **export**: pure renderers — `Curl` (runnable command with headers/body),
+  `HAR` (valid HAR 1.2 JSON), `Raw` (request+response bytes), `Markdown`
+  (findings report with embedded request/response). Tests assert cURL contents,
+  HAR JSON validity, and Markdown sections.
+- **core/app**: `Sitemap`, findings CRUD, and `Export(kind, ids)` where kind is
+  `curl|raw|har|markdown` (empty ids = all). Frontend: Sitemap tree (click a host
+  to filter History via `historyHost` in the UI store), Findings table + editor
+  (severity cycling), and an Export dropdown in History that downloads the
+  rendered text.
+- **MVP build**: `wails3 build` (with `PACKAGE_MANAGER=pnpm`) produces
+  `bin/lantern` (Mach-O arm64). The build's `generate:bindings` task was aligned
+  to emit JS bindings (removed `-ts -clean=true`) so dev and production share one
+  binding flavor.
+
 ## Package map
 
 | Package | Responsibility | Phase |

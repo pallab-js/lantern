@@ -233,6 +233,79 @@ export class ExchangeMeta {
 }
 
 /**
+ * Finding is a flagged issue attached to an exchange.
+ */
+export class Finding {
+    /**
+     * Creates a new Finding instance.
+     * @param {Partial<Finding>} [$$source = {}] - The source object to create the Finding.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["id"] = 0;
+        }
+        if (!("requestId" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["requestId"] = 0;
+        }
+        if (!("title" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["title"] = "";
+        }
+        if (!("description" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["description"] = "";
+        }
+        if (!("severity" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["severity"] = "";
+        }
+        if (!("reporter" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["reporter"] = "";
+        }
+        if (!("createdMs" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["createdMs"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Finding instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {Finding}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new Finding(/** @type {Partial<Finding>} */($$parsedSource));
+    }
+}
+
+/**
  * Preset is a saved HTTPQL filter (name + unique alias + expression).
  */
 export class Preset {
@@ -491,6 +564,58 @@ export class Session {
             $$parsedSource["draft"] = $$createField6_0($$parsedSource["draft"]);
         }
         return new Session(/** @type {Partial<Session>} */($$parsedSource));
+    }
+}
+
+/**
+ * SitemapNode is one host+path aggregate in the derived sitemap.
+ */
+export class SitemapNode {
+    /**
+     * Creates a new SitemapNode instance.
+     * @param {Partial<SitemapNode>} [$$source = {}] - The source object to create the SitemapNode.
+     */
+    constructor($$source = {}) {
+        if (!("host" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["host"] = "";
+        }
+        if (!("path" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["path"] = "";
+        }
+        if (!("count" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["count"] = 0;
+        }
+        if (!("methods" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["methods"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SitemapNode instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {SitemapNode}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new SitemapNode(/** @type {Partial<SitemapNode>} */($$parsedSource));
     }
 }
 

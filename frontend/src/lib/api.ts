@@ -16,6 +16,7 @@ import type {
 import type { Preset } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Session, Collection } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Rule, ScopeRule } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
+import type { Finding, SitemapNode } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 import type { Result as ReplayResult } from "../../bindings/github.com/pallab-js/lantern/internal/core/replay/models";
 import type {
   View as InterceptView,
@@ -24,7 +25,7 @@ import type {
 
 export { App };
 export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta, Preset, InterceptView, InterceptEvent };
-export type { Session, Collection, ReplayResult, Rule, ScopeRule };
+export type { Session, Collection, ReplayResult, Rule, ScopeRule, Finding, SitemapNode };
 
 export const isDesktop =
   typeof window !== "undefined" && !!(window as unknown as { wails?: unknown }).wails;
@@ -216,4 +217,34 @@ export async function testRules(
   if (!isDesktop) return { result: "", changed: false };
   const [result, changed] = await App.TestRules(target, raw, inScope);
   return { result, changed };
+}
+
+export async function sitemap(): Promise<SitemapNode[]> {
+  if (!isDesktop) return [];
+  return App.Sitemap();
+}
+
+export async function listFindings(): Promise<Finding[]> {
+  if (!isDesktop) return [];
+  return App.ListFindings();
+}
+
+export async function createFinding(f: Finding): Promise<number> {
+  if (!isDesktop) return -1;
+  return App.CreateFinding(f);
+}
+
+export async function updateFinding(f: Finding): Promise<void> {
+  if (!isDesktop) return;
+  return App.UpdateFinding(f);
+}
+
+export async function deleteFinding(id: number): Promise<void> {
+  if (!isDesktop) return;
+  return App.DeleteFinding(id);
+}
+
+export async function exportTraffic(kind: string, ids: number[]): Promise<string> {
+  if (!isDesktop) return "";
+  return App.Export(kind, ids);
 }

@@ -9,11 +9,13 @@ import {
   stopProxy,
   listPresets,
   savePreset,
+  exportTraffic,
   type ExchangeMeta,
   type ProxyConfig,
   type Preset,
 } from "../../lib/api";
 import { useTrafficInvalidate } from "../../lib/useTrafficInvalidate";
+import { useUIStore } from "../../lib/store";
 
 const PAGE = 200;
 
@@ -37,11 +39,24 @@ function fmtTime(ms: number): string {
   return new Date(ms).toLocaleTimeString();
 }
 
+function download(text: string): void {
+  const blob = new Blob([text], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `lantern-export-${Date.now()}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export function HistoryFeature() {
   useTrafficInvalidate();
   const [selected, setSelected] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [scopeOnly, setScopeOnly] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const historyHost = useUIStore((s) => s.historyHost);
+  const setHistoryHost = useUIStore((s) => s.setHistoryHost);
   const parentRef = useRef<HTMLDivElement | null>(null);
 
   const proxy = useQuery({ queryKey: ["proxyStatus"], queryFn: proxyStatus });
@@ -66,9 +81,10 @@ export function HistoryFeature() {
   const presets = useQuery({ queryKey: ["presets"], queryFn: listPresets });
 
   const rows = useMemo<ExchangeMeta[]>(() => {
-    const all = q.data?.pages.flat() ?? [];
+    let all = q.data?.pages.flat() ?? [];
+    if (historyHost) all = all.filter((r) => r.host === historyHost);
     return scopeOnly ? all.filter((r) => r.inScope) : all;
-  }, [q.data, scopeOnly]);
+  }, [q.data, scopeOnly, historyHost]);
 
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -151,7 +167,44 @@ export function HistoryFeature() {
           >
             Save preset
           </button>
+          <div className="relative">
+            <button
+              onClick={() => setExportOpen((v) => !v)}
+              className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
+            >
+              Export ▾
+            </button>
+            {exportOpen && (
+              <div className="absolute right-0 z-10 mt-1 w-32 rounded-md border border-border bg-popover p-1 text-xs shadow">
+                {["curl", "har", "raw", "markdown"].map((k) => (
+                  <button
+                    key={k}
+                    onClick={() => {
+                      setExportOpen(false);
+                      void exportTraffic(k, selected != null ? [selected] : []).then(download);
+                    }}
+                    className="block w-full rounded px-2 py-1 text-left hover:bg-accent"
+                  >
+                    {k}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
+
+        {historyHost && (
+          <div className="flex items-center gap-2 border-b border-border bg-accent/40 px-3 py-1 text-xs">
+            <span className="text-muted-foreground">Host filter:</span>
+            <span className="font-mono">{historyHost}</span>
+            <button
+              onClick={() => setHistoryHost("")}
+              className="ml-auto rounded border border-border px-2 py-0.5 hover:bg-accent"
+            >
+              clear
+            </button>
+          </div>
+        )}
 
         {q.error && (
           <div className="border-b border-border bg-destructive/10 px-3 py-1 text-xs text-destructive">

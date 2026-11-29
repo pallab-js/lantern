@@ -134,3 +134,21 @@ func (a *App) SetScopeEnabled(on bool) { a.engine.SetScopeEnabled(on) }
 func (a *App) TestRules(target string, raw []byte, inScope bool) (string, bool) {
 	return a.engine.TestRules(target, raw, inScope)
 }
+
+// Sitemap returns host/path aggregates derived from traffic.
+func (a *App) Sitemap() ([]store.SitemapNode, error) { return a.engine.Sitemap() }
+
+// ListFindings returns all findings.
+func (a *App) ListFindings() ([]store.Finding, error) { return a.engine.ListFindings() }
+
+// CreateFinding inserts a finding.
+func (a *App) CreateFinding(f store.Finding) (int64, error) { return a.engine.CreateFinding(f) }
+
+// UpdateFinding updates a finding.
+func (a *App) UpdateFinding(f store.Finding) error { return a.engine.UpdateFinding(f) }
+
+// DeleteFinding removes a finding.
+func (a *App) DeleteFinding(id int64) error { return a.engine.DeleteFinding(id) }
+
+// Export renders exchanges/findings as curl, raw, har or markdown.
+func (a *App) Export(kind string, ids []int64) (string, error) { return a.engine.Export(kind, ids) }

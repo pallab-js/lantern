@@ -36,6 +36,15 @@ export function CreateCollection(name) {
 }
 
 /**
+ * CreateFinding inserts a finding.
+ * @param {store$0.Finding} f
+ * @returns {$CancellablePromise<number>}
+ */
+export function CreateFinding(f) {
+    return $Call.ByID(736907782, f);
+}
+
+/**
  * CreateRule inserts a rule.
  * @param {store$0.Rule} r
  * @returns {$CancellablePromise<number>}
@@ -64,6 +73,15 @@ export function CreateSession(se) {
 }
 
 /**
+ * DeleteFinding removes a finding.
+ * @param {number} id
+ * @returns {$CancellablePromise<void>}
+ */
+export function DeleteFinding(id) {
+    return $Call.ByID(2333300155, id);
+}
+
+/**
  * DeletePreset removes a filter preset by id.
  * @param {number} id
  * @returns {$CancellablePromise<void>}
@@ -88,6 +106,16 @@ export function DeleteRule(id) {
  */
 export function DeleteScope(id) {
     return $Call.ByID(1164592726, id);
+}
+
+/**
+ * Export renders exchanges/findings as curl, raw, har or markdown.
+ * @param {string} kind
+ * @param {number[]} ids
+ * @returns {$CancellablePromise<string>}
+ */
+export function Export(kind, ids) {
+    return $Call.ByID(1718700699, kind, ids);
 }
 
 /**
@@ -183,12 +211,22 @@ export function ListEntries(sessionID) {
 }
 
 /**
+ * ListFindings returns all findings.
+ * @returns {$CancellablePromise<store$0.Finding[]>}
+ */
+export function ListFindings() {
+    return $Call.ByID(3558083051).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType10($result);
+    }));
+}
+
+/**
  * ListPresets returns all saved filter presets.
  * @returns {$CancellablePromise<store$0.Preset[]>}
  */
 export function ListPresets() {
     return $Call.ByID(1166092507).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType12($result);
     }));
 }
 
@@ -198,7 +236,7 @@ export function ListPresets() {
  */
 export function ListRules() {
     return $Call.ByID(3904135444).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType12($result);
+        return $$createType14($result);
     }));
 }
 
@@ -208,7 +246,7 @@ export function ListRules() {
  */
 export function ListScope() {
     return $Call.ByID(1547010359).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType14($result);
+        return $$createType16($result);
     }));
 }
 
@@ -218,7 +256,7 @@ export function ListScope() {
  */
 export function ListSessions() {
     return $Call.ByID(827108744).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType16($result);
+        return $$createType18($result);
     }));
 }
 
@@ -236,7 +274,7 @@ export function Ping() {
  */
 export function ProxyStatus() {
     return $Call.ByID(3054196149).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType17($result);
+        return $$createType19($result);
     }));
 }
 
@@ -252,7 +290,7 @@ export function ProxyStatus() {
  */
 export function ReplaySend(host, port, tls, raw, autoCL, sessionID) {
     return $Call.ByID(1516632088, host, port, tls, raw, autoCL, sessionID).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType19($result);
+        return $$createType21($result);
     }));
 }
 
@@ -309,6 +347,16 @@ export function SetScopeEnabled(on) {
 }
 
 /**
+ * Sitemap returns host/path aggregates derived from traffic.
+ * @returns {$CancellablePromise<store$0.SitemapNode[]>}
+ */
+export function Sitemap() {
+    return $Call.ByID(3431066080).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType23($result);
+    }));
+}
+
+/**
  * StartProxy starts the proxy listener with the given configuration.
  * @param {core$0.ProxyConfig} cfg
  * @returns {$CancellablePromise<void>}
@@ -334,6 +382,15 @@ export function StopProxy() {
  */
 export function TestRules(target, raw, inScope) {
     return $Call.ByID(3201229640, target, raw, inScope);
+}
+
+/**
+ * UpdateFinding updates a finding.
+ * @param {store$0.Finding} f
+ * @returns {$CancellablePromise<void>}
+ */
+export function UpdateFinding(f) {
+    return $Call.ByID(3150485897, f);
 }
 
 /**
@@ -363,14 +420,18 @@ const $$createType5 = $Create.Array($$createType4);
 const $$createType6 = store$0.Collection.createFrom;
 const $$createType7 = $Create.Array($$createType6);
 const $$createType8 = $Create.Array($Create.Any);
-const $$createType9 = store$0.Preset.createFrom;
+const $$createType9 = store$0.Finding.createFrom;
 const $$createType10 = $Create.Array($$createType9);
-const $$createType11 = store$0.Rule.createFrom;
+const $$createType11 = store$0.Preset.createFrom;
 const $$createType12 = $Create.Array($$createType11);
-const $$createType13 = store$0.ScopeRule.createFrom;
+const $$createType13 = store$0.Rule.createFrom;
 const $$createType14 = $Create.Array($$createType13);
-const $$createType15 = store$0.Session.createFrom;
+const $$createType15 = store$0.ScopeRule.createFrom;
 const $$createType16 = $Create.Array($$createType15);
-const $$createType17 = core$0.ProxyStatus.createFrom;
-const $$createType18 = replay$0.Result.createFrom;
-const $$createType19 = $Create.Nullable($$createType18);
+const $$createType17 = store$0.Session.createFrom;
+const $$createType18 = $Create.Array($$createType17);
+const $$createType19 = core$0.ProxyStatus.createFrom;
+const $$createType20 = replay$0.Result.createFrom;
+const $$createType21 = $Create.Nullable($$createType20);
+const $$createType22 = store$0.SitemapNode.createFrom;
+const $$createType23 = $Create.Array($$createType22);

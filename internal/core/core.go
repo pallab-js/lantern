@@ -7,12 +7,15 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/pallab-js/lantern/internal/core/ca"
+	"github.com/pallab-js/lantern/internal/core/export"
 	"github.com/pallab-js/lantern/internal/core/httpql"
 	"github.com/pallab-js/lantern/internal/core/intercept"
 	"github.com/pallab-js/lantern/internal/core/proxy"
@@ -623,6 +626,146 @@ func (c *Core) TestRules(target string, raw []byte, inScope bool) (string, bool)
 		out, changed = e.ApplyRequest(raw, inScope)
 	}
 	return string(out), changed
+}
+
+// Sitemap returns host/path aggregates derived from stored traffic.
+func (c *Core) Sitemap() ([]store.SitemapNode, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, os.ErrNotExist
+	}
+	return st.Sitemap()
+}
+
+// ListFindings returns all findings.
+func (c *Core) ListFindings() ([]store.Finding, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, os.ErrNotExist
+	}
+	return st.ListFindings()
+}
+
+// CreateFinding inserts a finding.
+func (c *Core) CreateFinding(f store.Finding) (int64, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return 0, os.ErrNotExist
+	}
+	if f.CreatedMs == 0 {
+		f.CreatedMs = time.Now().UnixMilli()
+	}
+	return st.CreateFinding(f)
+}
+
+// UpdateFinding updates a finding.
+func (c *Core) UpdateFinding(f store.Finding) error {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return os.ErrNotExist
+	}
+	return st.UpdateFinding(f)
+}
+
+// DeleteFinding removes a finding.
+func (c *Core) DeleteFinding(id int64) error {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return os.ErrNotExist
+	}
+	return st.DeleteFinding(id)
+}
+
+// Export renders exchanges/findings as kind ("curl", "raw", "har", "markdown").
+// When ids is empty, all stored exchanges (or all findings for markdown) are
+// exported.
+func (c *Core) Export(kind string, ids []int64) (string, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return "", os.ErrNotExist
+	}
+	if kind == "markdown" {
+		fs, err := st.ListFindings()
+		if err != nil {
+			return "", err
+		}
+		if len(ids) > 0 {
+			fs = filterFindings(fs, ids)
+		}
+		exs := make(map[int64]*store.Exchange, len(fs))
+		for _, f := range fs {
+			ex, err := st.GetExchange(f.RequestID)
+			if err == nil {
+				exs[f.RequestID] = ex
+			}
+		}
+		return export.Markdown(fs, exs), nil
+	}
+
+	all := len(ids) == 0
+	var exs []*store.Exchange
+	if all {
+		metas, err := st.QueryHistory(store.HistoryQuery{Limit: 200})
+		if err != nil {
+			return "", err
+		}
+		for _, m := range metas {
+			if ex, err := st.GetExchange(m.ID); err == nil {
+				exs = append(exs, ex)
+			}
+		}
+	} else {
+		for _, id := range ids {
+			if ex, err := st.GetExchange(id); err == nil {
+				exs = append(exs, ex)
+			}
+		}
+	}
+
+	switch kind {
+	case "curl":
+		parts := make([]string, 0, len(exs))
+		for _, ex := range exs {
+			parts = append(parts, export.Curl(ex))
+		}
+		return strings.Join(parts, "\n\n"), nil
+	case "raw":
+		parts := make([]string, 0, len(exs))
+		for _, ex := range exs {
+			parts = append(parts, export.Raw(ex))
+		}
+		return strings.Join(parts, "\n\n"), nil
+	case "har":
+		return export.HAR(exs), nil
+	default:
+		return "", fmt.Errorf("unknown export kind %q", kind)
+	}
+}
+
+func filterFindings(fs []store.Finding, ids []int64) []store.Finding {
+	want := make(map[int64]bool, len(ids))
+	for _, id := range ids {
+		want[id] = true
+	}
+	var out []store.Finding
+	for _, f := range fs {
+		if want[f.RequestID] || want[f.ID] {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 func defaultDataDir() string {

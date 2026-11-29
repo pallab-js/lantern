@@ -2,7 +2,10 @@ module github.com/pallab-js/lantern
 
 go 1.26.0
 
-require github.com/wailsapp/wails/v3 v3.0.0
+require (
+	github.com/wailsapp/wails/v3 v3.0.0
+	modernc.org/sqlite v1.63.0
+)
 
 require (
 	github.com/adrg/xdg v0.5.3 // indirect
@@ -19,5 +22,4 @@ require (
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
-	modernc.org/sqlite v1.63.0 // indirect
 )
