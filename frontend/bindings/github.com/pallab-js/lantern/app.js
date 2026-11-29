@@ -21,6 +21,15 @@ import * as core$0 from "./internal/core/models.js";
 import * as store$0 from "./internal/core/store/models.js";
 
 /**
+ * DeletePreset removes a filter preset by id.
+ * @param {number} id
+ * @returns {$CancellablePromise<void>}
+ */
+export function DeletePreset(id) {
+    return $Call.ByID(1258145785, id);
+}
+
+/**
  * GetExchange returns a single exchange with raw request/response bytes.
  * @param {number} id
  * @returns {$CancellablePromise<store$0.Exchange | null>}
@@ -45,6 +54,16 @@ export function History(cursor, limit, host) {
 }
 
 /**
+ * ListPresets returns all saved filter presets.
+ * @returns {$CancellablePromise<store$0.Preset[]>}
+ */
+export function ListPresets() {
+    return $Call.ByID(1166092507).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType5($result);
+    }));
+}
+
+/**
  * Ping verifies the binding round-trip (frontend -> Go -> core -> Go).
  * @returns {$CancellablePromise<string>}
  */
@@ -58,7 +77,31 @@ export function Ping() {
  */
 export function ProxyStatus() {
     return $Call.ByID(3054196149).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType4($result);
+        return $$createType6($result);
+    }));
+}
+
+/**
+ * SavePreset creates a filter preset.
+ * @param {string} name
+ * @param {string} alias
+ * @param {string} expr
+ * @returns {$CancellablePromise<number>}
+ */
+export function SavePreset(name, alias, expr) {
+    return $Call.ByID(1991662783, name, alias, expr);
+}
+
+/**
+ * Search returns a page of history filtered by an HTTPQL expression.
+ * @param {string} query
+ * @param {number} cursor
+ * @param {number} limit
+ * @returns {$CancellablePromise<store$0.ExchangeMeta[]>}
+ */
+export function Search(query, cursor, limit) {
+    return $Call.ByID(3097496321, query, cursor, limit).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType3($result);
     }));
 }
 
@@ -92,4 +135,6 @@ const $$createType0 = store$0.Exchange.createFrom;
 const $$createType1 = $Create.Nullable($$createType0);
 const $$createType2 = store$0.ExchangeMeta.createFrom;
 const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = core$0.ProxyStatus.createFrom;
+const $$createType4 = store$0.Preset.createFrom;
+const $$createType5 = $Create.Array($$createType4);
+const $$createType6 = core$0.ProxyStatus.createFrom;

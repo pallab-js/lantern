@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/pallab-js/lantern/internal/core/ca"
+	"github.com/pallab-js/lantern/internal/core/httpql"
 	"github.com/pallab-js/lantern/internal/core/proxy"
 	"github.com/pallab-js/lantern/internal/core/store"
 )
@@ -193,6 +194,58 @@ func (c *Core) GetExchange(id int64) (*store.Exchange, error) {
 		return nil, os.ErrNotExist
 	}
 	return st.GetExchange(id)
+}
+
+// Search returns a page of history filtered by an HTTPQL expression. An empty
+// query returns the unfiltered page. Presets are resolved by name/alias.
+func (c *Core) Search(query string, cursor int64, limit int) ([]store.ExchangeMeta, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, nil
+	}
+	if query == "" {
+		return st.QueryHistory(store.HistoryQuery{Cursor: cursor, Limit: limit})
+	}
+	where, args, err := httpql.Compile(query, st.GetPresetExpr)
+	if err != nil {
+		return nil, err
+	}
+	return st.QueryHistory(store.HistoryQuery{Cursor: cursor, Limit: limit, Filter: where, Args: args})
+}
+
+// ListPresets returns all saved filter presets.
+func (c *Core) ListPresets() ([]store.Preset, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return nil, nil
+	}
+	return st.ListPresets()
+}
+
+// SavePreset creates a filter preset.
+func (c *Core) SavePreset(name, alias, expr string) (int64, error) {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return 0, os.ErrNotExist
+	}
+	return st.InsertPreset(name, alias, expr)
+}
+
+// DeletePreset removes a filter preset by id.
+func (c *Core) DeletePreset(id int64) error {
+	c.mu.Lock()
+	st := c.store
+	c.mu.Unlock()
+	if st == nil {
+		return os.ErrNotExist
+	}
+	return st.DeletePreset(id)
 }
 
 func defaultDataDir() string {

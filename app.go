@@ -44,3 +44,19 @@ func (a *App) History(cursor int64, limit int, host string) ([]store.ExchangeMet
 func (a *App) GetExchange(id int64) (*store.Exchange, error) {
 	return a.engine.GetExchange(id)
 }
+
+// Search returns a page of history filtered by an HTTPQL expression.
+func (a *App) Search(query string, cursor int64, limit int) ([]store.ExchangeMeta, error) {
+	return a.engine.Search(query, cursor, limit)
+}
+
+// ListPresets returns all saved filter presets.
+func (a *App) ListPresets() ([]store.Preset, error) { return a.engine.ListPresets() }
+
+// SavePreset creates a filter preset.
+func (a *App) SavePreset(name, alias, expr string) (int64, error) {
+	return a.engine.SavePreset(name, alias, expr)
+}
+
+// DeletePreset removes a filter preset by id.
+func (a *App) DeletePreset(id int64) error { return a.engine.DeletePreset(id) }

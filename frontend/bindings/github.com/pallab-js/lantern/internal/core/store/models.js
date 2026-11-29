@@ -194,5 +194,57 @@ export class ExchangeMeta {
     }
 }
 
+/**
+ * Preset is a saved HTTPQL filter (name + unique alias + expression).
+ */
+export class Preset {
+    /**
+     * Creates a new Preset instance.
+     * @param {Partial<Preset>} [$$source = {}] - The source object to create the Preset.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["id"] = 0;
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("alias" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["alias"] = "";
+        }
+        if (!("expr" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["expr"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Preset instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {Preset}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new Preset(/** @type {Partial<Preset>} */($$parsedSource));
+    }
+}
+
 // Private type creation functions
 const $$createType0 = ExchangeMeta.createFrom;

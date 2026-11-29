@@ -13,9 +13,10 @@ import type {
   Exchange,
   ExchangeMeta,
 } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
+import type { Preset } from "../../bindings/github.com/pallab-js/lantern/internal/core/store/models";
 
 export { App };
-export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta };
+export type { ProxyConfig, ProxyStatus, Exchange, ExchangeMeta, Preset };
 
 export const isDesktop =
   typeof window !== "undefined" && !!(window as unknown as { wails?: unknown }).wails;
@@ -57,4 +58,32 @@ export async function history(
 export async function getExchange(id: number): Promise<Exchange | null> {
   if (!isDesktop) return null;
   return App.GetExchange(id);
+}
+
+export async function search(
+  query: string,
+  cursor: number,
+  limit: number,
+): Promise<ExchangeMeta[]> {
+  if (!isDesktop) return [];
+  return App.Search(query, cursor, limit);
+}
+
+export async function listPresets(): Promise<Preset[]> {
+  if (!isDesktop) return [];
+  return App.ListPresets();
+}
+
+export async function savePreset(
+  name: string,
+  alias: string,
+  expr: string,
+): Promise<number> {
+  if (!isDesktop) return -1;
+  return App.SavePreset(name, alias, expr);
+}
+
+export async function deletePreset(id: number): Promise<void> {
+  if (!isDesktop) return;
+  return App.DeletePreset(id);
 }

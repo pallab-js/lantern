@@ -1,7 +1,6 @@
 package store
 
 import (
-	"database/sql"
 	"fmt"
 )
 
@@ -63,7 +62,18 @@ func (s *Store) InsertRequest(r NewRequest) (int64, error) {
 	if err != nil {
 		return 0, fmt.Errorf("insert request: %w", err)
 	}
-	return res.LastInsertId()
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+	// Populate the contentless FTS index with the request text.
+	if _, err := s.db.Exec(
+		`INSERT INTO search_idx(rowid, req_text, resp_text) VALUES (?, ?, '')`,
+		id, extractText(r.Raw),
+	); err != nil {
+		return 0, fmt.Errorf("index request: %w", err)
+	}
+	return id, nil
 }
 
 // NewResponse is the input to InsertResponse.
@@ -85,6 +95,13 @@ func (s *Store) InsertResponse(r NewResponse) error {
 	if err != nil {
 		return fmt.Errorf("insert response: %w", err)
 	}
+	// Update the FTS row with the response text.
+	if _, err := s.db.Exec(
+		`UPDATE search_idx SET resp_text = ? WHERE rowid = ?`,
+		extractText(r.Raw), r.RequestID,
+	); err != nil {
+		return fmt.Errorf("reindex response: %w", err)
+	}
 	return nil
 }
 
@@ -92,7 +109,9 @@ func (s *Store) InsertResponse(r NewResponse) error {
 type HistoryQuery struct {
 	Cursor int64  // 0 = newest page; otherwise return rows with id < Cursor
 	Limit  int    // page size (<= 200 recommended)
-	Host   string // optional exact-host filter (Phase 1); HTTPQL in Phase 2
+	Host   string // optional exact-host filter
+	Filter string // optional compiled HTTPQL WHERE fragment (parameterized)
+	Args   []any  // bound arguments for Filter, in order
 }
 
 // QueryHistory returns one page of exchange metadata, newest first.
@@ -101,27 +120,33 @@ func (s *Store) QueryHistory(q HistoryQuery) ([]ExchangeMeta, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 200
 	}
-	var (
-		rows *sql.Rows
-		err  error
-	)
 	const cols = `SELECT r.id, r.source, r.tls, r.host, r.port, r.method, r.path,
        COALESCE(r.ext,''), COALESCE(r.http_ver,''), r.raw_len, r.created_ms, r.in_scope,
        COALESCE(p.code,0), COALESCE(p.raw_len,0), COALESCE(p.roundtrip_ms,0) `
 	const from = `FROM requests r LEFT JOIN responses p ON p.request_id = r.id`
-	switch {
-	case q.Host != "" && q.Cursor > 0:
-		rows, err = s.db.Query(cols+from+` WHERE r.host = ? AND r.id < ? ORDER BY r.id DESC LIMIT ?`,
-			q.Host, q.Cursor, limit)
-	case q.Host != "":
-		rows, err = s.db.Query(cols+from+` WHERE r.host = ? ORDER BY r.id DESC LIMIT ?`,
-			q.Host, limit)
-	case q.Cursor > 0:
-		rows, err = s.db.Query(cols+from+` WHERE r.id < ? ORDER BY r.id DESC LIMIT ?`,
-			q.Cursor, limit)
-	default:
-		rows, err = s.db.Query(cols+from+` ORDER BY r.id DESC LIMIT ?`, limit)
+
+	var conds []string
+	var args []any
+	if q.Filter != "" {
+		conds = append(conds, "("+q.Filter+")")
+		args = append(args, q.Args...)
 	}
+	if q.Host != "" {
+		conds = append(conds, "r.host = ?")
+		args = append(args, q.Host)
+	}
+	if q.Cursor > 0 {
+		conds = append(conds, "r.id < ?")
+		args = append(args, q.Cursor)
+	}
+	where := ""
+	if len(conds) > 0 {
+		where = " WHERE " + joinAnd(conds)
+	}
+	args = append(args, limit)
+	query := cols + from + where + ` ORDER BY r.id DESC LIMIT ?`
+
+	rows, err := s.db.Query(query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("query history: %w", err)
 	}
@@ -141,6 +166,14 @@ func (s *Store) QueryHistory(q HistoryQuery) ([]ExchangeMeta, error) {
 		out = append(out, m)
 	}
 	return out, rows.Err()
+}
+
+func joinAnd(conds []string) string {
+	out := conds[0]
+	for _, c := range conds[1:] {
+		out += " AND " + c
+	}
+	return out
 }
 
 // GetExchange returns a single exchange with raw request/response bytes.

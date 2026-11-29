@@ -41,7 +41,6 @@ CREATE INDEX IF NOT EXISTS idx_resp_code ON responses(code);
 CREATE VIRTUAL TABLE IF NOT EXISTS search_idx USING fts5(
   req_text,
   resp_text,
-  content='',
   tokenize='trigram'
 );
 

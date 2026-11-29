@@ -8,18 +8,57 @@ package store
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"embed"
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
+	sqlite "modernc.org/sqlite"
 	_ "modernc.org/sqlite"
 )
 
 //go:embed migrations/*.sql
 var migrationsFS embed.FS
+
+func init() {
+	// Register a REGEXP(pattern, text) scalar function used by HTTPQL regex
+	// operators. Must be registered before the first connection is opened.
+	_ = sqlite.RegisterScalarFunction("regexp", 2, func(_ *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
+		if len(args) != 2 {
+			return nil, fmt.Errorf("regexp expects 2 arguments")
+		}
+		pattern := valueToString(args[0])
+		text := valueToString(args[1])
+		if pattern == "" {
+			return 0, nil
+		}
+		re, err := regexp.Compile(pattern)
+		if err != nil {
+			return nil, err
+		}
+		if re.MatchString(text) {
+			return 1, nil
+		}
+		return 0, nil
+	})
+}
+
+func valueToString(v driver.Value) string {
+	switch t := v.(type) {
+	case string:
+		return t
+	case []byte:
+		return string(t)
+	case nil:
+		return ""
+	default:
+		return fmt.Sprintf("%v", t)
+	}
+}
 
 // Store is a handle to a single project database.
 type Store struct {

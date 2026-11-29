@@ -3,12 +3,15 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   getExchange,
-  history,
+  search,
   proxyStatus,
   startProxy,
   stopProxy,
+  listPresets,
+  savePreset,
   type ExchangeMeta,
   type ProxyConfig,
+  type Preset,
 } from "../../lib/api";
 import { useTrafficInvalidate } from "../../lib/useTrafficInvalidate";
 
@@ -37,6 +40,7 @@ function fmtTime(ms: number): string {
 export function HistoryFeature() {
   useTrafficInvalidate();
   const [selected, setSelected] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
   const parentRef = useRef<HTMLDivElement | null>(null);
 
   const proxy = useQuery({ queryKey: ["proxyStatus"], queryFn: proxyStatus });
@@ -51,12 +55,14 @@ export function HistoryFeature() {
   }, [proxy.isFetched]);
 
   const q = useInfiniteQuery({
-    queryKey: ["history"],
-    queryFn: ({ pageParam }) => history(pageParam as number, PAGE, ""),
+    queryKey: ["history", query],
+    queryFn: ({ pageParam }) => search(query, pageParam as number, PAGE),
     initialPageParam: 0,
     getNextPageParam: (last) =>
       last.length === PAGE ? last[last.length - 1].id : undefined,
   });
+
+  const presets = useQuery({ queryKey: ["presets"], queryFn: listPresets });
 
   const rows = useMemo<ExchangeMeta[]>(
     () => q.data?.pages.flat() ?? [],
@@ -109,6 +115,55 @@ export function HistoryFeature() {
             {rows.length} rows
           </span>
         </div>
+
+        <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-2">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={'HTTPQL: req.host = "x" AND resp.code = 200'}
+            className="min-w-0 flex-1 rounded-md border border-input bg-background px-2 py-1 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+          />
+          {query && (
+            <button
+              onClick={() => setQuery("")}
+              className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
+            >
+              clear
+            </button>
+          )}
+          <button
+            onClick={() => {
+              if (!query.trim()) return;
+              void savePreset(`preset-${Date.now()}`, "", query).then(() =>
+                presets.refetch(),
+              );
+            }}
+            className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
+          >
+            Save preset
+          </button>
+        </div>
+
+        {q.error && (
+          <div className="border-b border-border bg-destructive/10 px-3 py-1 text-xs text-destructive">
+            {String((q.error as Error)?.message ?? q.error)}
+          </div>
+        )}
+
+        {presets.data && presets.data.length > 0 && (
+          <div className="flex gap-1 overflow-x-auto border-b border-border bg-card px-3 py-1">
+            {presets.data.map((p: Preset) => (
+              <button
+                key={p.id}
+                onClick={() => setQuery(p.expr)}
+                title={p.expr}
+                className="whitespace-nowrap rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent"
+              >
+                {p.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="grid grid-cols-[3rem_4rem_1fr_1.5fr_4rem_5rem_7rem] gap-2 border-b border-border px-3 py-1 text-xs font-medium text-muted-foreground">
           <span>ID</span>
